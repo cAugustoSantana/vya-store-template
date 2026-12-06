@@ -10,6 +10,12 @@ import {
 } from "./inventory.js";
 import type { OrderItemRow, OrderRow, OrderWithItems } from "../../shared/db.types.js";
 
+export function readMoney(value: unknown): number {
+  const numeric = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(numeric) || numeric < 0) return 0;
+  return Math.round(numeric * 100) / 100;
+}
+
 export function buildDisplayId(uuid: string, storeSlug = storeConfig.storeSlug): string {
   const hex = uuid.replace(/-/g, "");
   return `${storeSlug}-${hex.slice(-5).toLowerCase()}`;
@@ -18,6 +24,7 @@ export function buildDisplayId(uuid: string, storeSlug = storeConfig.storeSlug):
 export async function createOrder(params: {
   buyer: { name: string; phone: string; email: string };
   shipping: { address: string; city: string; postalCode: string };
+  shippingCost: number;
   locale: string;
   total: number;
   lines: {
@@ -58,7 +65,7 @@ export async function createOrder(params: {
         INSERT INTO orders (
           id, display_id, buyer_name, buyer_phone, buyer_email,
           estado, total, locale, payment_provider,
-          shipping_address, shipping_city, shipping_postal_code
+          shipping_address, shipping_city, shipping_postal_code, shipping_cost
         ) VALUES (
           ${id}::uuid,
           ${displayId},
@@ -71,7 +78,8 @@ export async function createOrder(params: {
           ${config.payment.provider},
           ${params.shipping.address},
           ${params.shipping.city},
-          ${params.shipping.postalCode}
+          ${params.shipping.postalCode},
+          ${params.shippingCost}
         )
         RETURNING *
       `) as OrderRow[];

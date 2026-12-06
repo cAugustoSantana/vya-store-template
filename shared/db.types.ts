@@ -19,6 +19,7 @@ export type OrderRow = {
   shipping_address: string;
   shipping_city: string;
   shipping_postal_code: string;
+  shipping_cost: string;
 };
 
 export type OrderItemRow = {

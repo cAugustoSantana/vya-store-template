@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { CaretDown } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
 import { formatMoney } from "@/lib/format";
+import { useStoreConfig } from "@/context/StoreSettingsContext";
 import type { CartLine } from "@/types/commerce";
 import type { Product } from "@shared/product.types";
 import type { Locale } from "@shared/types";
@@ -18,6 +19,12 @@ function formatVariants(variants: Record<string, string>): string {
   return parts.join(" • ");
 }
 
+function chargedShipping(lineCount: number, configured: number | undefined): number {
+  return lineCount > 0 && typeof configured === "number" && Number.isFinite(configured)
+    ? configured
+    : 0;
+}
+
 function OrderSummaryContent({
   lines,
   total,
@@ -25,6 +32,8 @@ function OrderSummaryContent({
   getProduct,
 }: Omit<Props, never>) {
   const { t } = useTranslation();
+  const shippingCost = chargedShipping(lines.length, useStoreConfig().shippingCost);
+  const amountDue = total + shippingCost;
 
   return (
     <>
@@ -65,17 +74,21 @@ function OrderSummaryContent({
 
       <div className="shrink-0 space-y-3 border-t border-gray-100 pt-4">
         <div className="flex justify-between text-gray-500">
-          <span className="font-medium">Subtotal</span>
+          <span className="font-medium">{t("cart.subtotal")}</span>
           <span className="font-semibold">{formatMoney(total, locale)}</span>
         </div>
         <div className="flex justify-between text-gray-500">
-          <span className="font-medium">Shipping</span>
-          <span className="font-semibold text-green-600">Free</span>
+          <span className="font-medium">{t("cart.shipping")}</span>
+          {shippingCost > 0 ? (
+            <span className="font-semibold">{formatMoney(shippingCost, locale)}</span>
+          ) : (
+            <span className="font-semibold text-green-600">{t("cart.shippingFree")}</span>
+          )}
         </div>
         <div className="flex justify-between border-t border-dashed border-gray-200 pt-2 text-base lg:text-lg">
           <span className="font-bold text-gray-900">{t("cart.total")}</span>
           <span className="text-2xl font-black tracking-tight text-gray-900 lg:text-3xl">
-            {formatMoney(total, locale)}
+            {formatMoney(amountDue, locale)}
           </span>
         </div>
       </div>
@@ -85,6 +98,7 @@ function OrderSummaryContent({
 
 export function CheckoutOrderSummaryMobile({ lines, total, locale, getProduct }: Props) {
   const { t } = useTranslation();
+  const shippingCost = chargedShipping(lines.length, useStoreConfig().shippingCost);
   const [open, setOpen] = useState(false);
   const panelId = useId();
 
@@ -124,7 +138,7 @@ export function CheckoutOrderSummaryMobile({ lines, total, locale, getProduct }:
             </span>
             <span className="flex shrink-0 items-center gap-1.5">
               <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-bold tabular-nums text-gray-700">
-                {formatMoney(total, locale)}
+                {formatMoney(total + shippingCost, locale)}
               </span>
               <CaretDown
                 size={16}

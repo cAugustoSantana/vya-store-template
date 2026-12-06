@@ -59,6 +59,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const { order, items } = await createOrder({
       buyer: validated.buyer,
       shipping: validated.shipping,
+      shippingCost: validated.shippingCost,
       locale: validated.locale,
       total: validated.total,
       lines: validated.lines,

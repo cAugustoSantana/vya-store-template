@@ -15,6 +15,20 @@ export type StoreSettingsRow = {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const HEX_COLOR_RE = /^#[0-9A-Fa-f]{6}$/;
+const MAX_SHIPPING_COST = 99_999_999.99;
+
+export function normalizeShippingCost(value: unknown, fallback = 0): number {
+  const numeric =
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && value.trim() !== ""
+        ? Number(value)
+        : Number.NaN;
+  if (!Number.isFinite(numeric) || numeric < 0 || numeric > MAX_SHIPPING_COST) {
+    return fallback;
+  }
+  return Math.round(numeric * 100) / 100;
+}
 
 export function resolvePublicLogoUrl(logoUrl: string): string {
   const blobAccess = process.env.BLOB_ACCESS === "public" ? "public" : "private";
@@ -135,6 +149,7 @@ export function mergeStoreSettings(
       typeof stored.taxRate === "number" && stored.taxRate >= 0 && stored.taxRate <= 1
         ? stored.taxRate
         : base.taxRate,
+    shippingCost: normalizeShippingCost(stored.shippingCost, base.shippingCost),
     primaryColor: stored.primaryColor?.trim() || base.primaryColor,
     logoUrl: stored.logoUrl?.trim() || base.logoUrl,
     phone: {

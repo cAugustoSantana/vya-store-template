@@ -21,6 +21,7 @@ const mockOrder: PublicOrder = {
   buyerEmail: "ana@example.com",
   paymentProofMethod: null,
   hasProof: false,
+  shippingCost: 0,
   shipping: {
     address: "Calle Central #123",
     city: "Santo Domingo",

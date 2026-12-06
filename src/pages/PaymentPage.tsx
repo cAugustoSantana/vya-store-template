@@ -89,6 +89,7 @@ export function PaymentPage() {
   const bt = order.payment.bankTransfer;
   const totalFormatted = formatMoney(order.total, locale);
   const subtotal = order.items.reduce((sum, item) => sum + item.lineTotal, 0);
+  const shippingCost = Number.isFinite(order.shippingCost) ? order.shippingCost : 0;
   const proofSubmitted =
     order.hasProof || order.paymentProofMethod === "whatsapp";
   const canUpload =
@@ -223,7 +224,11 @@ export function PaymentPage() {
             </div>
             <div className="flex justify-between text-sm font-medium text-gray-600">
               <span>{t("payment.shipping")}</span>
-              <span className="font-semibold text-green-600">{t("payment.shippingFree")}</span>
+              {shippingCost > 0 ? (
+                <span>{formatMoney(shippingCost, locale)}</span>
+              ) : (
+                <span className="font-semibold text-green-600">{t("payment.shippingFree")}</span>
+              )}
             </div>
             <div className="flex justify-between border-t border-gray-200 pt-2 text-lg font-extrabold text-gray-900">
               <span>{t("payment.totalAmount")}</span>

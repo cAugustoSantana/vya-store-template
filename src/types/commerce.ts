@@ -31,6 +31,7 @@ export type PublicOrder = {
   buyerEmail: string;
   paymentProofMethod: string | null;
   hasProof: boolean;
+  shippingCost: number;
   shipping: { address: string; city: string; postalCode: string };
   items: {
     productId: string;
@@ -74,6 +75,7 @@ export type AdminOrderDetail = {
   createdAt: string;
   buyer: { name: string; phone: string; email: string };
   shipping: { address: string; city: string; postalCode: string };
+  shippingCost: number;
   estado: string;
   total: number;
   locale: string;

@@ -17,6 +17,8 @@ export const storeConfig = {
   supportedLocales: ["es", "en"] as const,
   currency: "DOP",
   taxRate: 0.18,
+  /** Flat shipping fee in store currency. 0 means free shipping. */
+  shippingCost: 0,
   primaryColor: "#2563eb",
   logoUrl: "/logo.svg",
   phone: { defaultCountryCode: "1", localDigits: 10 },

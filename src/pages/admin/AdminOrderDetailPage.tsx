@@ -103,6 +103,23 @@ export function AdminOrderDetailPage() {
           <div className={styles.card}>
             <h2 className={styles.cardTitle}>{t("admin.payment")}</h2>
             <div className={styles.paymentRow}>
+              <span>{t("cart.subtotal")}</span>
+              <span>
+                {formatMoney(
+                  order.items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0),
+                  locale,
+                )}
+              </span>
+            </div>
+            <div className={styles.paymentRow}>
+              <span>{t("payment.shipping")}</span>
+              <span>
+                {order.shippingCost > 0
+                  ? formatMoney(order.shippingCost, locale)
+                  : t("payment.shippingFree")}
+              </span>
+            </div>
+            <div className={styles.paymentRow}>
               <span>{t("cart.total")}</span>
               <span>{formatMoney(order.total, locale)}</span>
             </div>

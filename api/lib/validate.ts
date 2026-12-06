@@ -100,6 +100,7 @@ export async function validateCheckout(
   buyer: { name: string; phone: string; email: string };
   shipping: { address: string; city: string; postalCode: string };
   lines: ValidatedCartLine[];
+  shippingCost: number;
   total: number;
 }> {
   const config = await getStoreConfig();
@@ -173,12 +174,16 @@ export async function validateCheckout(
     });
   }
 
+  const shippingCost = config.shippingCost;
+  const amountDue = Math.round((total + shippingCost) * 100) / 100;
+
   return {
     locale: input.locale,
     buyer: { name, phone: phoneDigits, email: email! },
     shipping: { address, city, postalCode },
     lines,
-    total,
+    shippingCost,
+    total: amountDue,
   };
 }
 

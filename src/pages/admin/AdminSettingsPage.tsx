@@ -36,6 +36,7 @@ function settingsToForm(settings: StoreSettingsData) {
     defaultLocale: settings.defaultLocale,
     currency: settings.currency,
     taxRatePercent: String(Math.round(settings.taxRate * 1000) / 10),
+    shippingCost: String(settings.shippingCost ?? 0),
     primaryColor: settings.primaryColor,
     logoUrl: settings.logoUrl,
     phoneCountryCode: settings.phone.defaultCountryCode,
@@ -56,6 +57,7 @@ type FormState = ReturnType<typeof settingsToForm>;
 
 function formToSettings(form: FormState): StoreSettingsData {
   const taxRate = Number(form.taxRatePercent) / 100;
+  const shippingCost = Number(form.shippingCost);
   return {
     storeSlug: form.storeSlug.trim(),
     storeName: { es: form.storeNameEs.trim(), en: form.storeNameEn.trim() },
@@ -64,6 +66,7 @@ function formToSettings(form: FormState): StoreSettingsData {
     supportedLocales: LOCALES,
     currency: form.currency.trim(),
     taxRate: Number.isFinite(taxRate) ? taxRate : 0.18,
+    shippingCost: Number.isFinite(shippingCost) && shippingCost >= 0 ? shippingCost : 0,
     primaryColor: form.primaryColor.trim(),
     logoUrl: form.logoUrl.trim(),
     phone: {
@@ -278,6 +281,20 @@ export function AdminSettingsPage() {
                 onChange={(e) => updateField("taxRatePercent", e.target.value)}
               />
             </div>
+            <div className={shared.field}>
+              <label htmlFor="settings-shipping">{t("admin.settings.shippingCost")}</label>
+              <input
+                id="settings-shipping"
+                type="number"
+                min="0"
+                step="0.01"
+                value={form.shippingCost}
+                onChange={(e) => updateField("shippingCost", e.target.value)}
+              />
+              <p className={shared.fieldHint}>{t("admin.settings.shippingCostHint")}</p>
+            </div>
+          </div>
+          <div className={formStyles.twoCol}>
             <div className={shared.field}>
               <label htmlFor="settings-color">{t("admin.settings.primaryColor")}</label>
               <input
