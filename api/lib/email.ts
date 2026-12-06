@@ -37,6 +37,22 @@ function formatMoney(amount: number | string, locale: Locale, config: StoreSetti
   }).format(Number(amount));
 }
 
+function shippingFeeLine(
+  cost: number | string | null | undefined,
+  locale: Locale,
+  config: StoreSettingsData,
+): string {
+  const amount = Number(cost);
+  const label = locale === "es" ? "Envío" : "Shipping";
+  const value =
+    Number.isFinite(amount) && amount > 0
+      ? formatMoney(amount, locale, config)
+      : locale === "es"
+        ? "Gratis"
+        : "Free";
+  return `<p style="margin:8px 0 0;font-size:14px;">${escapeHtml(label)}: ${escapeHtml(value)}</p>`;
+}
+
 function logoUrlForEmail(origin: string): string {
   return `${origin}/api/settings/logo`;
 }
@@ -105,6 +121,7 @@ export async function sendCheckoutEmails(params: {
       <p style="margin:0 0 12px;font-size:15px;line-height:1.6;">${locale === "es" ? "Tu pedido" : "Your order"} <strong>${escapeHtml(params.order.display_id)}</strong> — <strong>${escapeHtml(total)}</strong></p>
       ${renderCallout(locale === "es" ? "Realiza la transferencia y sube tu comprobante para confirmar el pago." : "Complete your bank transfer and upload proof to confirm payment.", "brand", config.primaryColor)}
       ${itemsTable}
+      ${shippingFeeLine(params.order.shipping_cost, locale, config)}
       ${shipping}
     `,
     cta: {
@@ -126,6 +143,7 @@ export async function sendCheckoutEmails(params: {
         ${escapeHtml(params.order.buyer_email)}
       </p>
       ${itemsTable}
+      ${shippingFeeLine(params.order.shipping_cost, locale, config)}
       ${shipping}
       <p style="margin:12px 0 0;font-weight:700;">Total: ${escapeHtml(total)}</p>
     `,
@@ -227,6 +245,7 @@ async function sendStatusEmails(params: {
       bodyHtml: `
         ${renderCallout(locale === "es" ? "Tu pedido está confirmado y en preparación." : "Your order is confirmed and being prepared.", "green", config.primaryColor)}
         ${itemsTable}
+        ${shippingFeeLine(params.order.shipping_cost, locale, config)}
         <p style="margin:12px 0 0;font-weight:700;">Total: ${escapeHtml(total)}</p>
       `,
       cta: { label: locale === "es" ? "Ver pedido" : "View order", href: paymentUrl },

@@ -5,6 +5,14 @@ import { describe, it, expect, vi } from "vitest";
 import { validateCheckout } from "./validate.js";
 import type { Product } from "../../shared/product.types.js";
 
+vi.mock("./storeSettings.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./storeSettings.js")>();
+  return {
+    ...actual,
+    getStoreConfig: vi.fn(actual.getStoreConfig),
+  };
+});
+
 const mockProduct: Product = {
   id: "prod-1",
   name: "Camiseta Básica",
@@ -102,8 +110,28 @@ describe("validateCheckout", () => {
       lookup,
     );
     expect(result.total).toBe(3000);
+    expect(result.shippingCost).toBe(0);
     expect(result.buyer.phone).toBe("18496202020");
     expect(result.lines[0].productId).toBe("prod-1");
+  });
+
+  it("adds the configured shipping cost to the amount due", async () => {
+    const { defaultStoreSettings, getStoreConfig } = await import("./storeSettings.js");
+    vi.mocked(getStoreConfig).mockResolvedValueOnce({
+      ...defaultStoreSettings(),
+      shippingCost: 250,
+    });
+
+    const result = await validateCheckout(
+      {
+        ...validCheckout,
+        items: [{ ...validItem, quantity: 2 }],
+      },
+      lookup,
+    );
+
+    expect(result.shippingCost).toBe(250);
+    expect(result.total).toBe(3250);
   });
 
   it("requires shipping fields", async () => {

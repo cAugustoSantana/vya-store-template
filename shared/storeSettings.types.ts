@@ -10,6 +10,8 @@ export type StoreSettingsData = {
   supportedLocales: Locale[];
   currency: string;
   taxRate: number;
+  /** Flat shipping fee charged on every order, in store currency. 0 is free. */
+  shippingCost: number;
   primaryColor: string;
   logoUrl: string;
   phone: { defaultCountryCode: string; localDigits: number };

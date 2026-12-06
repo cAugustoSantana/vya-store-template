@@ -19,6 +19,7 @@ function makeOrder(overrides: Partial<OrderWithItems> = {}): OrderWithItems {
     shipping_address: "123 Street",
     shipping_city: "Santo Domingo",
     shipping_postal_code: "10101",
+    shipping_cost: "0",
     created_at: "2026-06-01T12:00:00.000Z",
     items: [],
     ...overrides,

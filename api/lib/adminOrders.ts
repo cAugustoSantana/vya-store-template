@@ -1,4 +1,5 @@
 import type { OrderWithItems } from "../../shared/db.types.js";
+import { readMoney } from "./orders.js";
 import { buildOrderTimeline } from "./orderTimeline.js";
 import { getProductImageUrl } from "./products.js";
 export type AdminOrderListItem = {
@@ -16,6 +17,7 @@ export type AdminOrderDetail = {
   createdAt: string;
   buyer: { name: string; phone: string; email: string };
   shipping: { address: string; city: string; postalCode: string };
+  shippingCost: number;
   estado: string;
   total: number;
   locale: string;
@@ -66,6 +68,7 @@ export async function serializeAdminOrderDetail(order: OrderWithItems): Promise<
       city: order.shipping_city,
       postalCode: order.shipping_postal_code,
     },
+    shippingCost: readMoney(order.shipping_cost),
     estado: order.estado,
     total: Number(order.total),
     locale: order.locale,

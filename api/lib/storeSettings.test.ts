@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   defaultStoreSettings,
   mergeStoreSettings,
+  normalizeShippingCost,
   resolvePublicLogoUrl,
   toPublicStoreSettings,
   validateStoreSettings,
@@ -12,6 +13,7 @@ describe("storeSettings", () => {
     const merged = mergeStoreSettings(null);
     expect(merged.storeSlug).toBe("MITIENDA");
     expect(merged.taxRate).toBe(0.18);
+    expect(merged.shippingCost).toBe(0);
   });
 
   it("merges partial stored overrides", () => {
@@ -22,6 +24,14 @@ describe("storeSettings", () => {
     expect(merged.storeName.en).toBe("Demo Store");
     expect(merged.taxRate).toBe(0.1);
     expect(merged.currency).toBe("DOP");
+  });
+
+  it("keeps a custom shipping cost and ignores invalid values", () => {
+    expect(mergeStoreSettings({ shippingCost: 250 }).shippingCost).toBe(250);
+    expect(mergeStoreSettings({ shippingCost: 10.555 }).shippingCost).toBe(10.56);
+    expect(mergeStoreSettings({ shippingCost: -5 }).shippingCost).toBe(0);
+    expect(normalizeShippingCost("350")).toBe(350);
+    expect(validateStoreSettings({ shippingCost: 400 }).shippingCost).toBe(400);
   });
 
   it("validates and rejects invalid tax rate", () => {

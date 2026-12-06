@@ -1,15 +1,20 @@
-import { describe, it, expect, beforeAll } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, it, expect, beforeAll, afterEach, vi } from "vitest";
+import { render, screen, waitFor, cleanup } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { CartDrawer } from "./CartDrawer";
 import { CartProvider, useCart } from "@/context/CartContext";
 import { ProductsProvider } from "@/context/ProductsContext";
-import { mockProductsFetch } from "@/test/mockProducts";
+import { StoreSettingsProvider } from "@/context/StoreSettingsContext";
+import { mockProducts, mockProductsFetch, mockPublicStoreSettings } from "@/test/mockProducts";
 import "@/i18n";
 
 beforeAll(() => {
   mockProductsFetch();
+});
+
+afterEach(() => {
+  cleanup();
 });
 
 function CartHarness() {
@@ -54,5 +59,43 @@ describe("CartDrawer", () => {
     expect(
       screen.getByRole("link", { name: /Proceed to checkout|Ir al checkout/i }),
     ).toBeInTheDocument();
+  });
+
+  it("adds the configured shipping cost to the cart total", async () => {
+    const settings = mockPublicStoreSettings();
+    settings.settings.shippingCost = 250;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo) => {
+        const url = String(input);
+        if (url.includes("/api/products")) {
+          return new Response(JSON.stringify({ products: mockProducts }), { status: 200 });
+        }
+        if (url.includes("/api/settings")) {
+          return new Response(JSON.stringify(settings), { status: 200 });
+        }
+        throw new Error(`Unmocked fetch: ${url}`);
+      }),
+    );
+
+    render(
+      <MemoryRouter>
+        <StoreSettingsProvider>
+          <ProductsProvider>
+            <CartProvider>
+              <CartHarness />
+            </CartProvider>
+          </ProductsProvider>
+        </StoreSettingsProvider>
+      </MemoryRouter>,
+    );
+
+    const user = userEvent.setup();
+    await waitFor(() => {
+      expect(screen.getAllByRole("button", { name: /Add test item/i })).toHaveLength(1);
+    });
+    await user.click(screen.getByRole("button", { name: /Add test item/i }));
+
+    expect(await screen.findByText(/250/)).toBeInTheDocument();
   });
 });

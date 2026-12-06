@@ -65,6 +65,7 @@ export function mockPublicStoreSettings(): { settings: PublicStoreSettings } {
       supportedLocales: [...storeConfig.supportedLocales],
       currency: storeConfig.currency,
       taxRate: storeConfig.taxRate,
+      shippingCost: storeConfig.shippingCost,
       primaryColor: storeConfig.primaryColor,
       logoUrl: storeConfig.logoUrl,
       phone: storeConfig.phone,
