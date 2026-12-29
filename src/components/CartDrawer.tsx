@@ -35,7 +35,6 @@ export function CartDrawer() {
     updateLineQuantity,
     total,
     taxAmount,
-    shippingAmount,
     grandTotal,
     isDrawerOpen,
     closeDrawer,
@@ -177,12 +176,9 @@ export function CartDrawer() {
             </div>
             <div className="flex justify-between font-medium text-gray-500">
               <span>{t("cart.shipping")}</span>
-              {shippingAmount > 0 ? (
-                <span>{formatMoney(shippingAmount, locale)}</span>
-              ) : (
-                <span className="font-semibold text-green-600">{t("cart.shippingFree")}</span>
-              )}
+              <span className="font-semibold text-gray-700">{t("cart.shippingTbc")}</span>
             </div>
+            <p className="text-xs font-medium text-gray-400">{t("cart.shippingNote")}</p>
             <div className="flex items-end justify-between pt-2">
               <span className="text-lg font-bold text-gray-900">{t("cart.total")}</span>
               <span className="text-3xl font-black tracking-tight text-gray-900">

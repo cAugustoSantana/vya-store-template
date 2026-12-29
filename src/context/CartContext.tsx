@@ -12,7 +12,6 @@ type CartContextValue = {
   clearCart: () => void;
   total: number;
   taxAmount: number;
-  shippingAmount: number;
   grandTotal: number;
   isDrawerOpen: boolean;
   openDrawer: () => void;
@@ -96,10 +95,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }, 0);
   }, [lines, getProduct]);
 
-  const { taxRate, shippingCost } = useStoreConfig();
-  const shippingAmount = lines.length > 0 && Number.isFinite(shippingCost) ? shippingCost : 0;
+  const { taxRate } = useStoreConfig();
   const taxAmount = useMemo(() => Math.round(total * taxRate), [total, taxRate]);
-  const grandTotal = total + taxAmount + shippingAmount;
+  const grandTotal = total + taxAmount;
 
   useEffect(() => {
     if (lines.length === 0 && isDrawerOpen) {
@@ -125,13 +123,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
       clearCart,
       total,
       taxAmount,
-      shippingAmount,
       grandTotal,
       isDrawerOpen,
       openDrawer,
       closeDrawer,
     }),
-    [lines, total, taxAmount, shippingAmount, grandTotal, isDrawerOpen],
+    [lines, total, taxAmount, grandTotal, isDrawerOpen],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
