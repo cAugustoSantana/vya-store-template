@@ -1,4 +1,8 @@
-import type { Locale } from "../../shared/types.js";
+import type { FulfillmentMethod, Locale } from "../../shared/types.js";
+import {
+  chargedShippingCost,
+  parseFulfillmentMethod,
+} from "../../shared/fulfillment.js";
 import { storeConfig } from "../../shared/store.config.js";
 import { convertHeifToJpeg, isHeifImage } from "./heifImage.js";
 import { getStoreConfig } from "./storeSettings.js";
@@ -30,7 +34,8 @@ export type ValidatedCartLine = {
 export type CheckoutInput = {
   locale: string;
   buyer: { name: string; phone: string; email: string };
-  shipping: { address: string; city: string; postalCode: string };
+  fulfillment?: FulfillmentMethod | string;
+  shipping?: { address?: string; city?: string; postalCode?: string };
   items: CartLineInput[];
   honeypot?: string;
 };
@@ -98,6 +103,7 @@ export async function validateCheckout(
 ): Promise<{
   locale: Locale;
   buyer: { name: string; phone: string; email: string };
+  fulfillment: FulfillmentMethod;
   shipping: { address: string; city: string; postalCode: string };
   lines: ValidatedCartLine[];
   shippingCost: number;
@@ -121,13 +127,16 @@ export async function validateCheckout(
   if (!isValidEmail(email ?? "")) throw new Error("invalid_email");
   if (!isValidPhone(phoneDigits)) throw new Error("invalid_phone");
 
-  const address = input.shipping?.address?.trim();
-  const city = input.shipping?.city?.trim();
-  const postalCode = input.shipping?.postalCode?.trim();
+  const fulfillment = parseFulfillmentMethod(input.fulfillment);
+  const address = input.shipping?.address?.trim() ?? "";
+  const city = input.shipping?.city?.trim() ?? "";
+  const postalCode = input.shipping?.postalCode?.trim() ?? "";
 
-  if (!address) throw new Error("invalid_shipping_address");
-  if (!city) throw new Error("invalid_shipping_city");
-  if (!postalCode) throw new Error("invalid_shipping_postal_code");
+  if (fulfillment === "delivery") {
+    if (!address) throw new Error("invalid_shipping_address");
+    if (!city) throw new Error("invalid_shipping_city");
+    if (!postalCode) throw new Error("invalid_shipping_postal_code");
+  }
 
   if (!Array.isArray(input.items) || input.items.length === 0) {
     throw new Error("empty_cart");
@@ -174,13 +183,17 @@ export async function validateCheckout(
     });
   }
 
-  const shippingCost = config.shippingCost;
+  const shippingCost = chargedShippingCost(fulfillment, config.shippingCost, lines.length > 0);
   const amountDue = Math.round((total + shippingCost) * 100) / 100;
 
   return {
     locale: input.locale,
     buyer: { name, phone: phoneDigits, email: email! },
-    shipping: { address, city, postalCode },
+    fulfillment,
+    shipping:
+      fulfillment === "pickup"
+        ? { address: "", city: "", postalCode: "" }
+        : { address, city, postalCode },
     lines,
     shippingCost,
     total: amountDue,

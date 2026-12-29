@@ -90,6 +90,7 @@ export function PaymentPage() {
   const totalFormatted = formatMoney(order.total, locale);
   const subtotal = order.items.reduce((sum, item) => sum + item.lineTotal, 0);
   const shippingCost = Number.isFinite(order.shippingCost) ? order.shippingCost : 0;
+  const isPickup = order.fulfillment === "pickup";
   const proofSubmitted =
     order.hasProof || order.paymentProofMethod === "whatsapp";
   const canUpload =
@@ -223,7 +224,7 @@ export function PaymentPage() {
               <span>{formatMoney(subtotal, locale)}</span>
             </div>
             <div className="flex justify-between text-sm font-medium text-gray-600">
-              <span>{t("payment.shipping")}</span>
+              <span>{isPickup ? t("payment.pickupDetails") : t("payment.shipping")}</span>
               {shippingCost > 0 ? (
                 <span>{formatMoney(shippingCost, locale)}</span>
               ) : (
@@ -239,14 +240,23 @@ export function PaymentPage() {
           <div className="mt-4 space-y-3 border-t border-gray-100 pt-4 text-sm">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-gray-400">
-                {t("payment.shippingAddress")}
+                {isPickup ? t("payment.pickupDetails") : t("payment.shippingAddress")}
               </p>
               <p className="mt-1 font-medium text-gray-900">
                 {order.buyerName}
-                <br />
-                {order.shipping.address}
-                <br />
-                {order.shipping.city}, {order.shipping.postalCode}
+                {isPickup ? (
+                  <>
+                    <br />
+                    {t("payment.pickupValue")}
+                  </>
+                ) : (
+                  <>
+                    <br />
+                    {order.shipping.address}
+                    <br />
+                    {order.shipping.city}, {order.shipping.postalCode}
+                  </>
+                )}
               </p>
             </div>
           </div>

@@ -13,3 +13,5 @@ export type OrderStatus =
 export type PaymentProvider = "bank_transfer_proof" | "stripe" | "azul";
 
 export type PaymentProofMethod = "upload" | "whatsapp";
+
+export type { FulfillmentMethod } from "./fulfillment.js";

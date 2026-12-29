@@ -75,13 +75,14 @@ Expected: `prod-1`, `prod-2` when seed has been applied.
 | [`migrations/003_orders_shipping.sql`](./migrations/003_orders_shipping.sql) | Add shipping fields to `orders` |
 | [`migrations/004_store_settings.sql`](./migrations/004_store_settings.sql) | Add `store_settings` table for admin-editable store metadata |
 | [`migrations/009_order_shipping_cost.sql`](./migrations/009_order_shipping_cost.sql) | Snapshot the admin shipping fee on each order |
+| [`migrations/010_order_fulfillment_method.sql`](./migrations/010_order_fulfillment_method.sql) | Record delivery vs pickup on each order |
 | [`seed/products.sql`](./seed/products.sql) | Demo catalog (`prod-1`, `prod-2`) |
 
 Add numbered files under `db/migrations/` for future changes. Do not edit `schema.sql` in place after a branch has been initialized — add a migration instead.
 
 ## Row shape (reference)
 
-**orders:** `id`, `display_id`, `created_at`, `buyer_name`, `buyer_phone`, `buyer_email`, `estado`, `total`, `locale`, `payment_provider`, `payment_proof_method`, `payment_proof_url`, `payment_verified_at`, `shipping_address`, `shipping_city`, `shipping_postal_code`, `shipping_cost`
+**orders:** `id`, `display_id`, `created_at`, `buyer_name`, `buyer_phone`, `buyer_email`, `estado`, `total`, `locale`, `payment_provider`, `payment_proof_method`, `payment_proof_url`, `payment_verified_at`, `shipping_address`, `shipping_city`, `shipping_postal_code`, `shipping_cost`, `fulfillment_method`
 
 **order_items:** `id`, `order_id`, `product_id`, `product_name`, `variants`, `quantity`, `unit_price`
 

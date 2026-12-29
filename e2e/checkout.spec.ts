@@ -22,3 +22,15 @@ test("checkout creates order and redirects to payment page", async ({ page }, te
   await expect(page.getByText(/MITIENDA-[a-f0-9]+/i)).toBeVisible();
   await expect(page.getByText("1234567890")).toBeVisible();
 });
+
+test("pickup checkout does not require a shipping address", async ({ page }, testInfo) => {
+  if (!hasE2eDatabase()) testInfo.skip();
+  await addDefaultProductToCart(page);
+  await goToCheckoutFromDrawer(page);
+  await fillCheckoutForm(page, { fulfillment: "pickup" });
+  await expect(page.locator("#checkout-address")).toHaveCount(0);
+  await page.getByRole("button", { name: /Finalizar pedido|Place order/i }).click();
+  await page.waitForURL(/\/order\/payment\/MITIENDA-[a-f0-9]+/i);
+  await page.getByRole("button", { name: /Resumen del pedido|Order Summary/i }).click();
+  await expect(page.getByText(/Retiro en tienda|Store pickup/i)).toBeVisible();
+});

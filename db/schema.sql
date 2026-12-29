@@ -22,6 +22,9 @@ CREATE TABLE IF NOT EXISTS orders (
   shipping_city TEXT NOT NULL DEFAULT '',
   shipping_postal_code TEXT NOT NULL DEFAULT '',
   shipping_cost NUMERIC(12, 2) NOT NULL DEFAULT 0 CHECK (shipping_cost >= 0),
+  fulfillment_method TEXT NOT NULL DEFAULT 'delivery' CHECK (
+    fulfillment_method IN ('delivery', 'pickup')
+  ),
   CONSTRAINT orders_estado_not_empty CHECK (char_length(trim(estado)) > 0),
   CONSTRAINT orders_buyer_name_not_empty CHECK (char_length(trim(buyer_name)) > 0),
   CONSTRAINT orders_buyer_email_not_empty CHECK (char_length(trim(buyer_email)) > 0),
@@ -48,10 +51,11 @@ COMMENT ON COLUMN orders.buyer_phone IS 'Normalized digits only for WhatsApp lin
 COMMENT ON COLUMN orders.estado IS 'Canonical key e.g. payment_confirmation_pending, confirmed';
 COMMENT ON COLUMN orders.payment_proof_method IS 'upload | whatsapp | null until customer acts';
 COMMENT ON COLUMN orders.payment_proof_url IS 'Private Vercel Blob URL or path';
-COMMENT ON COLUMN orders.shipping_address IS 'Shipping street address (required at checkout)';
-COMMENT ON COLUMN orders.shipping_city IS 'Shipping city (required at checkout)';
-COMMENT ON COLUMN orders.shipping_postal_code IS 'Shipping postal code (required at checkout)';
-COMMENT ON COLUMN orders.shipping_cost IS 'Flat shipping fee charged on this order, snapshotted at checkout';
+COMMENT ON COLUMN orders.shipping_address IS 'Shipping street address (required for delivery; empty for pickup)';
+COMMENT ON COLUMN orders.shipping_city IS 'Shipping city (required for delivery; empty for pickup)';
+COMMENT ON COLUMN orders.shipping_postal_code IS 'Shipping postal code (required for delivery; empty for pickup)';
+COMMENT ON COLUMN orders.shipping_cost IS 'Shipping fee charged on this order, snapshotted at checkout. Pickup is always 0.';
+COMMENT ON COLUMN orders.fulfillment_method IS 'delivery | pickup. Pickup is free and does not require a shipping address.';
 COMMENT ON COLUMN orders.total IS 'Merchandise subtotal plus shipping_cost';
 COMMENT ON COLUMN order_items.variants IS 'Canonical variant keys JSON e.g. {"size":"m","color":"black"}';
 COMMENT ON COLUMN order_items.product_name IS 'Snapshot of localized product name at checkout';

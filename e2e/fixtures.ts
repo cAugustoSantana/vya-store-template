@@ -42,20 +42,30 @@ export async function goToCheckoutFromDrawer(page: Page) {
 
 export async function fillCheckoutForm(
   page: Page,
-  overrides: Partial<{ name: string; phone: string; email: string }> = {},
+  overrides: Partial<{
+    name: string;
+    phone: string;
+    email: string;
+    fulfillment: "delivery" | "pickup";
+  }> = {},
 ) {
   const data = {
     name: "E2E Buyer",
     phone: "+1 849 620 2020",
     email: uniqueEmail(),
+    fulfillment: "delivery" as const,
     ...overrides,
   };
   await page.locator("#checkout-name").fill(data.name);
   await page.locator("#checkout-phone").fill(data.phone);
   await page.locator("#checkout-email").fill(data.email);
-  await page.locator("#checkout-address").fill("123 Street Name, Neighborhood");
-  await page.locator("#checkout-city").fill("Santo Domingo");
-  await page.locator("#checkout-postal").fill("10101");
+  if (data.fulfillment === "pickup") {
+    await page.getByRole("radio", { name: /Retiro|Pickup/i }).click({ force: true });
+  } else {
+    await page.locator("#checkout-address").fill("123 Street Name, Neighborhood");
+    await page.locator("#checkout-city").fill("Santo Domingo");
+    await page.locator("#checkout-postal").fill("10101");
+  }
   return data;
 }
 

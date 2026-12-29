@@ -5,13 +5,15 @@ import { formatMoney } from "@/lib/format";
 import { useStoreConfig } from "@/context/StoreSettingsContext";
 import type { CartLine } from "@/types/commerce";
 import type { Product } from "@shared/product.types";
-import type { Locale } from "@shared/types";
+import type { FulfillmentMethod, Locale } from "@shared/types";
+import { chargedShippingCost } from "@shared/fulfillment";
 
 type Props = {
   lines: CartLine[];
   total: number;
   locale: Locale;
   getProduct: (id: string) => Product | undefined;
+  fulfillmentMethod?: FulfillmentMethod;
 };
 
 function formatVariants(variants: Record<string, string>): string {
@@ -19,20 +21,19 @@ function formatVariants(variants: Record<string, string>): string {
   return parts.join(" • ");
 }
 
-function chargedShipping(lineCount: number, configured: number | undefined): number {
-  return lineCount > 0 && typeof configured === "number" && Number.isFinite(configured)
-    ? configured
-    : 0;
-}
-
 function OrderSummaryContent({
   lines,
   total,
   locale,
   getProduct,
-}: Omit<Props, never>) {
+  fulfillmentMethod = "delivery",
+}: Props) {
   const { t } = useTranslation();
-  const shippingCost = chargedShipping(lines.length, useStoreConfig().shippingCost);
+  const shippingCost = chargedShippingCost(
+    fulfillmentMethod,
+    useStoreConfig().shippingCost,
+    lines.length > 0,
+  );
   const amountDue = total + shippingCost;
 
   return (
@@ -96,9 +97,19 @@ function OrderSummaryContent({
   );
 }
 
-export function CheckoutOrderSummaryMobile({ lines, total, locale, getProduct }: Props) {
+export function CheckoutOrderSummaryMobile({
+  lines,
+  total,
+  locale,
+  getProduct,
+  fulfillmentMethod = "delivery",
+}: Props) {
   const { t } = useTranslation();
-  const shippingCost = chargedShipping(lines.length, useStoreConfig().shippingCost);
+  const shippingCost = chargedShippingCost(
+    fulfillmentMethod,
+    useStoreConfig().shippingCost,
+    lines.length > 0,
+  );
   const [open, setOpen] = useState(false);
   const panelId = useId();
 
@@ -161,6 +172,7 @@ export function CheckoutOrderSummaryMobile({ lines, total, locale, getProduct }:
             total={total}
             locale={locale}
             getProduct={getProduct}
+            fulfillmentMethod={fulfillmentMethod}
           />
         </div>
       ) : null}
@@ -168,7 +180,13 @@ export function CheckoutOrderSummaryMobile({ lines, total, locale, getProduct }:
   );
 }
 
-export function CheckoutOrderSummaryDesktop({ lines, total, locale, getProduct }: Props) {
+export function CheckoutOrderSummaryDesktop({
+  lines,
+  total,
+  locale,
+  getProduct,
+  fulfillmentMethod = "delivery",
+}: Props) {
   const { t } = useTranslation();
 
   return (
@@ -185,6 +203,7 @@ export function CheckoutOrderSummaryDesktop({ lines, total, locale, getProduct }
         total={total}
         locale={locale}
         getProduct={getProduct}
+        fulfillmentMethod={fulfillmentMethod}
       />
     </div>
   );
