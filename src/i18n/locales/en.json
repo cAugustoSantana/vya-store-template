@@ -81,6 +81,10 @@
     "address": "Shipping address",
     "city": "City",
     "postalCode": "Postal code",
+    "fulfillment": "How do you want to receive your order?",
+    "delivery": "Delivery",
+    "pickup": "Pickup",
+    "pickupHint": "Pickup is free. We will contact you with the pickup details.",
     "submit": "Place order",
     "orderSummary": "Order summary"
   },
@@ -110,6 +114,8 @@
     "shippingFree": "Free",
     "totalAmount": "Total amount",
     "shippingAddress": "Shipping Address",
+    "pickupDetails": "Pickup",
+    "pickupValue": "Store pickup",
     "nextStep": "Next step",
     "nextStepHint": "Transfer the total below, then upload or send your payment proof.",
     "printReceipt": "Print Receipt",
@@ -185,7 +191,7 @@
       "currency": "Currency code",
       "taxRate": "Tax rate (%)",
       "shippingCost": "Shipping cost",
-      "shippingCostHint": "Flat fee added to every order. Use 0 for free shipping.",
+      "shippingCostHint": "Flat fee added to delivery orders. Pickup is always free. Use 0 for free delivery.",
       "primaryColor": "Primary color (hex)",
       "logo": "Store logo",
       "phoneCountryCode": "Phone country code",
@@ -278,7 +284,10 @@
       "statusUpdated": "Status updated"
     },
     "shipping": {
-      "title": "Shipping",
+      "title": "Fulfillment",
+      "method": "Method",
+      "delivery": "Delivery",
+      "pickup": "Pickup",
       "address": "Address",
       "city": "City",
       "postalCode": "Postal code"

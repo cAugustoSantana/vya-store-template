@@ -132,6 +132,36 @@ describe("validateCheckout", () => {
 
     expect(result.shippingCost).toBe(250);
     expect(result.total).toBe(3250);
+    expect(result.fulfillment).toBe("delivery");
+  });
+
+  it("does not add shipping for pickup and allows empty address fields", async () => {
+    const { defaultStoreSettings, getStoreConfig } = await import("./storeSettings.js");
+    vi.mocked(getStoreConfig).mockResolvedValueOnce({
+      ...defaultStoreSettings(),
+      shippingCost: 250,
+    });
+
+    const result = await validateCheckout(
+      {
+        ...validCheckout,
+        fulfillment: "pickup",
+        shipping: { address: "", city: "", postalCode: "" },
+        items: [{ ...validItem, quantity: 2 }],
+      },
+      lookup,
+    );
+
+    expect(result.fulfillment).toBe("pickup");
+    expect(result.shippingCost).toBe(0);
+    expect(result.total).toBe(3000);
+    expect(result.shipping).toEqual({ address: "", city: "", postalCode: "" });
+  });
+
+  it("rejects unknown fulfillment methods", async () => {
+    await expect(
+      validateCheckout({ ...validCheckout, fulfillment: "express" }, lookup),
+    ).rejects.toThrow("invalid_fulfillment");
   });
 
   it("requires shipping fields", async () => {

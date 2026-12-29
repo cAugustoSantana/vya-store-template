@@ -8,6 +8,7 @@ import {
   restoreStockLine,
   type StockLine,
 } from "./inventory.js";
+import type { FulfillmentMethod } from "../../shared/types.js";
 import type { OrderItemRow, OrderRow, OrderWithItems } from "../../shared/db.types.js";
 
 export function readMoney(value: unknown): number {
@@ -23,6 +24,7 @@ export function buildDisplayId(uuid: string, storeSlug = storeConfig.storeSlug):
 
 export async function createOrder(params: {
   buyer: { name: string; phone: string; email: string };
+  fulfillment: FulfillmentMethod;
   shipping: { address: string; city: string; postalCode: string };
   shippingCost: number;
   locale: string;
@@ -65,7 +67,8 @@ export async function createOrder(params: {
         INSERT INTO orders (
           id, display_id, buyer_name, buyer_phone, buyer_email,
           estado, total, locale, payment_provider,
-          shipping_address, shipping_city, shipping_postal_code, shipping_cost
+          shipping_address, shipping_city, shipping_postal_code, shipping_cost,
+          fulfillment_method
         ) VALUES (
           ${id}::uuid,
           ${displayId},
@@ -79,7 +82,8 @@ export async function createOrder(params: {
           ${params.shipping.address},
           ${params.shipping.city},
           ${params.shipping.postalCode},
-          ${params.shippingCost}
+          ${params.shippingCost},
+          ${params.fulfillment}
         )
         RETURNING *
       `) as OrderRow[];

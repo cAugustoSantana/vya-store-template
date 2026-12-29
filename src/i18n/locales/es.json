@@ -81,6 +81,10 @@
     "address": "Dirección de envío",
     "city": "Ciudad",
     "postalCode": "Código postal",
+    "fulfillment": "¿Cómo quieres recibir tu pedido?",
+    "delivery": "Envío",
+    "pickup": "Retiro",
+    "pickupHint": "El retiro es gratis. Te contactaremos con los detalles para recoger.",
     "submit": "Finalizar pedido",
     "orderSummary": "Resumen del pedido"
   },
@@ -110,6 +114,8 @@
     "shippingFree": "Gratis",
     "totalAmount": "Total",
     "shippingAddress": "Dirección de envío",
+    "pickupDetails": "Retiro",
+    "pickupValue": "Retiro en tienda",
     "nextStep": "Siguiente paso",
     "nextStepHint": "Transfiere el total indicado abajo y luego sube o envía tu comprobante de pago.",
     "printReceipt": "Imprimir recibo",
@@ -185,7 +191,7 @@
       "currency": "Código de moneda",
       "taxRate": "Tasa de impuesto (%)",
       "shippingCost": "Costo de envío",
-      "shippingCostHint": "Tarifa fija que se suma a cada pedido. Usa 0 para envío gratis.",
+      "shippingCostHint": "Tarifa fija que se suma a los pedidos con envío. El retiro siempre es gratis. Usa 0 para envío gratis.",
       "primaryColor": "Color primario (hex)",
       "logo": "Logo de la tienda",
       "phoneCountryCode": "Código de país (teléfono)",
@@ -278,7 +284,10 @@
       "statusUpdated": "Estado actualizado"
     },
     "shipping": {
-      "title": "Envío",
+      "title": "Entrega",
+      "method": "Método",
+      "delivery": "Envío",
+      "pickup": "Retiro",
       "address": "Dirección",
       "city": "Ciudad",
       "postalCode": "Código postal"

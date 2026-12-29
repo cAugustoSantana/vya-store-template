@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { hasDatabase } from "../../lib/db.js";
 import { getOrderByDisplayId, readMoney } from "../../lib/orders.js";
+import { readFulfillmentMethod } from "../../../shared/fulfillment.js";
 import { getPaymentInstructions } from "../../lib/payments/index.js";
 import { json, methodNotAllowed } from "../../lib/http.js";
 import type { Locale } from "../../../shared/types.js";
@@ -38,6 +39,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     paymentProofMethod: order.payment_proof_method,
     hasProof: Boolean(order.payment_proof_url),
     shippingCost: readMoney(order.shipping_cost),
+    fulfillment: readFulfillmentMethod(order.fulfillment_method),
     shipping: {
       address: order.shipping_address,
       city: order.shipping_city,

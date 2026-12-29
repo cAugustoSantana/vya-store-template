@@ -112,7 +112,9 @@ export function AdminOrderDetailPage() {
               </span>
             </div>
             <div className={styles.paymentRow}>
-              <span>{t("payment.shipping")}</span>
+              <span>
+                {order.fulfillment === "pickup" ? t("admin.shipping.pickup") : t("payment.shipping")}
+              </span>
               <span>
                 {order.shippingCost > 0
                   ? formatMoney(order.shippingCost, locale)
@@ -149,17 +151,29 @@ export function AdminOrderDetailPage() {
             <h2 className={styles.cardTitle}>{t("admin.shipping.title")}</h2>
             <dl className={styles.detailList}>
               <div>
-                <dt>{t("admin.shipping.address")}</dt>
-                <dd>{order.shipping.address}</dd>
+                <dt>{t("admin.shipping.method")}</dt>
+                <dd>
+                  {order.fulfillment === "pickup"
+                    ? t("admin.shipping.pickup")
+                    : t("admin.shipping.delivery")}
+                </dd>
               </div>
-              <div>
-                <dt>{t("admin.shipping.city")}</dt>
-                <dd>{order.shipping.city}</dd>
-              </div>
-              <div>
-                <dt>{t("admin.shipping.postalCode")}</dt>
-                <dd>{order.shipping.postalCode}</dd>
-              </div>
+              {order.fulfillment === "pickup" ? null : (
+                <>
+                  <div>
+                    <dt>{t("admin.shipping.address")}</dt>
+                    <dd>{order.shipping.address}</dd>
+                  </div>
+                  <div>
+                    <dt>{t("admin.shipping.city")}</dt>
+                    <dd>{order.shipping.city}</dd>
+                  </div>
+                  <div>
+                    <dt>{t("admin.shipping.postalCode")}</dt>
+                    <dd>{order.shipping.postalCode}</dd>
+                  </div>
+                </>
+              )}
             </dl>
           </div>
 

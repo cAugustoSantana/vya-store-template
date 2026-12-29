@@ -1,4 +1,10 @@
-import type { Locale, OrderStatus, PaymentProofMethod, PaymentProvider } from "./types.js";
+import type {
+  FulfillmentMethod,
+  Locale,
+  OrderStatus,
+  PaymentProofMethod,
+  PaymentProvider,
+} from "./types.js";
 
 /** Database row types — mirror db/schema.sql */
 
@@ -20,6 +26,7 @@ export type OrderRow = {
   shipping_city: string;
   shipping_postal_code: string;
   shipping_cost: string;
+  fulfillment_method: FulfillmentMethod;
 };
 
 export type OrderItemRow = {

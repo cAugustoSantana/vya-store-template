@@ -22,6 +22,7 @@ const mockOrder: PublicOrder = {
   paymentProofMethod: null,
   hasProof: false,
   shippingCost: 0,
+  fulfillment: "delivery",
   shipping: {
     address: "Calle Central #123",
     city: "Santo Domingo",

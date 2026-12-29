@@ -20,6 +20,7 @@ function mapValidationError(err: unknown): { status: number; error: string } {
     "invalid_name",
     "invalid_email",
     "invalid_phone",
+    "invalid_fulfillment",
     "invalid_shipping_address",
     "invalid_shipping_city",
     "invalid_shipping_postal_code",
@@ -58,6 +59,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const validated = await validateCheckout(body);
     const { order, items } = await createOrder({
       buyer: validated.buyer,
+      fulfillment: validated.fulfillment,
       shipping: validated.shipping,
       shippingCost: validated.shippingCost,
       locale: validated.locale,

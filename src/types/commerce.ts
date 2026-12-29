@@ -1,3 +1,5 @@
+import type { FulfillmentMethod } from "@shared/types";
+
 export type CartLine = {
   lineId: string;
   productId: string;
@@ -32,6 +34,7 @@ export type PublicOrder = {
   paymentProofMethod: string | null;
   hasProof: boolean;
   shippingCost: number;
+  fulfillment: FulfillmentMethod;
   shipping: { address: string; city: string; postalCode: string };
   items: {
     productId: string;
@@ -76,6 +79,7 @@ export type AdminOrderDetail = {
   buyer: { name: string; phone: string; email: string };
   shipping: { address: string; city: string; postalCode: string };
   shippingCost: number;
+  fulfillment: FulfillmentMethod;
   estado: string;
   total: number;
   locale: string;

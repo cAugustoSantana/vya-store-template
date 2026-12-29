@@ -1,4 +1,6 @@
 import type { OrderWithItems } from "../../shared/db.types.js";
+import type { FulfillmentMethod } from "../../shared/types.js";
+import { readFulfillmentMethod } from "../../shared/fulfillment.js";
 import { readMoney } from "./orders.js";
 import { buildOrderTimeline } from "./orderTimeline.js";
 import { getProductImageUrl } from "./products.js";
@@ -18,6 +20,7 @@ export type AdminOrderDetail = {
   buyer: { name: string; phone: string; email: string };
   shipping: { address: string; city: string; postalCode: string };
   shippingCost: number;
+  fulfillment: FulfillmentMethod;
   estado: string;
   total: number;
   locale: string;
@@ -69,6 +72,7 @@ export async function serializeAdminOrderDetail(order: OrderWithItems): Promise<
       postalCode: order.shipping_postal_code,
     },
     shippingCost: readMoney(order.shipping_cost),
+    fulfillment: readFulfillmentMethod(order.fulfillment_method),
     estado: order.estado,
     total: Number(order.total),
     locale: order.locale,

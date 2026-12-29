@@ -2,7 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useProducts } from "@/context/ProductsContext";
 import { useState, type FormEvent } from "react";
-import type { Locale } from "@shared/types";
+import type { FulfillmentMethod, Locale } from "@shared/types";
 import { useCart } from "@/context/CartContext";
 import { useActiveOrder } from "@/hooks/useActiveOrder";
 import { postCheckout } from "@/lib/api";
@@ -43,6 +43,7 @@ export function CheckoutPage() {
     postalCode: "",
     honeypot: "",
   });
+  const [fulfillment, setFulfillment] = useState<FulfillmentMethod>("delivery");
   const [errors, setErrors] = useState<Partial<Record<keyof FormValues, string>>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -58,9 +59,11 @@ export function CheckoutPage() {
     else if (!EMAIL_RE.test(values.email.trim())) {
       next.email = t("validation.emailInvalid");
     }
-    if (!values.address.trim()) next.address = t("validation.required");
-    if (!values.city.trim()) next.city = t("validation.required");
-    if (!values.postalCode.trim()) next.postalCode = t("validation.required");
+    if (fulfillment === "delivery") {
+      if (!values.address.trim()) next.address = t("validation.required");
+      if (!values.city.trim()) next.city = t("validation.required");
+      if (!values.postalCode.trim()) next.postalCode = t("validation.required");
+    }
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -79,11 +82,15 @@ export function CheckoutPage() {
           phone: values.phone.trim(),
           email: values.email.trim(),
         },
-        shipping: {
-          address: values.address.trim(),
-          city: values.city.trim(),
-          postalCode: values.postalCode.trim(),
-        },
+        fulfillment,
+        shipping:
+          fulfillment === "pickup"
+            ? { address: "", city: "", postalCode: "" }
+            : {
+                address: values.address.trim(),
+                city: values.city.trim(),
+                postalCode: values.postalCode.trim(),
+              },
         honeypot: values.honeypot,
         items: lines.map((line) => ({
           productId: line.productId,
@@ -160,6 +167,7 @@ export function CheckoutPage() {
           total={total}
           locale={locale}
           getProduct={getProduct}
+          fulfillmentMethod={fulfillment}
         />
 
         <div className="grid min-h-0 flex-1 grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
@@ -220,48 +228,94 @@ export function CheckoutPage() {
                   {errors.email && <p className="text-sm font-medium text-red-600">{errors.email}</p>}
                 </div>
 
-                <div className="space-y-1 lg:col-span-2">
-                  <label className="block text-sm font-semibold text-gray-700" htmlFor="checkout-address">
-                    {t("checkout.address")}
-                  </label>
-                  <input
-                    id="checkout-address"
-                    type="text"
-                    className="block w-full rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm text-gray-900 outline-none transition-shadow focus:border-brand-500 focus:ring-2 focus:ring-brand-500"
-                    value={values.address}
-                    onChange={(e) => setValues((v) => ({ ...v, address: e.target.value }))}
-                  />
-                  {errors.address && <p className="text-sm font-medium text-red-600">{errors.address}</p>}
-                </div>
+                <fieldset className="space-y-2 lg:col-span-2">
+                  <legend className="block text-sm font-semibold text-gray-700">
+                    {t("checkout.fulfillment")}
+                  </legend>
+                  <div className="grid grid-cols-2 gap-3">
+                    {(["delivery", "pickup"] as const).map((method) => {
+                      const selected = fulfillment === method;
+                      return (
+                        <label
+                          key={method}
+                          className={`flex cursor-pointer items-center justify-center rounded-xl border px-3 py-3 text-sm font-bold transition-colors ${
+                            selected
+                              ? "border-brand-500 bg-brand-50 text-brand-700"
+                              : "border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100"
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="checkout-fulfillment"
+                            value={method}
+                            checked={selected}
+                            onChange={() => {
+                              setFulfillment(method);
+                              setErrors((prev) => ({
+                                ...prev,
+                                address: undefined,
+                                city: undefined,
+                                postalCode: undefined,
+                              }));
+                            }}
+                            className="sr-only"
+                          />
+                          {t(`checkout.${method}`)}
+                        </label>
+                      );
+                    })}
+                  </div>
+                  {fulfillment === "pickup" ? (
+                    <p className="text-xs font-medium text-gray-500">{t("checkout.pickupHint")}</p>
+                  ) : null}
+                </fieldset>
 
-                <div className="grid grid-cols-1 gap-3 lg:col-span-2 lg:grid-cols-2 lg:gap-4">
-                  <div className="space-y-1">
-                    <label className="block text-sm font-semibold text-gray-700" htmlFor="checkout-city">
-                      {t("checkout.city")}
-                    </label>
-                    <input
-                      id="checkout-city"
-                      type="text"
-                      className="block w-full rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm text-gray-900 outline-none transition-shadow focus:border-brand-500 focus:ring-2 focus:ring-brand-500"
-                      value={values.city}
-                      onChange={(e) => setValues((v) => ({ ...v, city: e.target.value }))}
-                    />
-                    {errors.city && <p className="text-sm font-medium text-red-600">{errors.city}</p>}
-                  </div>
-                  <div className="space-y-1">
-                    <label className="block text-sm font-semibold text-gray-700" htmlFor="checkout-postal">
-                      {t("checkout.postalCode")}
-                    </label>
-                    <input
-                      id="checkout-postal"
-                      type="text"
-                      className="block w-full rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm text-gray-900 outline-none transition-shadow focus:border-brand-500 focus:ring-2 focus:ring-brand-500"
-                      value={values.postalCode}
-                      onChange={(e) => setValues((v) => ({ ...v, postalCode: e.target.value }))}
-                    />
-                    {errors.postalCode && <p className="text-sm font-medium text-red-600">{errors.postalCode}</p>}
-                  </div>
-                </div>
+                {fulfillment === "delivery" ? (
+                  <>
+                    <div className="space-y-1 lg:col-span-2">
+                      <label className="block text-sm font-semibold text-gray-700" htmlFor="checkout-address">
+                        {t("checkout.address")}
+                      </label>
+                      <input
+                        id="checkout-address"
+                        type="text"
+                        className="block w-full rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm text-gray-900 outline-none transition-shadow focus:border-brand-500 focus:ring-2 focus:ring-brand-500"
+                        value={values.address}
+                        onChange={(e) => setValues((v) => ({ ...v, address: e.target.value }))}
+                      />
+                      {errors.address && <p className="text-sm font-medium text-red-600">{errors.address}</p>}
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-3 lg:col-span-2 lg:grid-cols-2 lg:gap-4">
+                      <div className="space-y-1">
+                        <label className="block text-sm font-semibold text-gray-700" htmlFor="checkout-city">
+                          {t("checkout.city")}
+                        </label>
+                        <input
+                          id="checkout-city"
+                          type="text"
+                          className="block w-full rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm text-gray-900 outline-none transition-shadow focus:border-brand-500 focus:ring-2 focus:ring-brand-500"
+                          value={values.city}
+                          onChange={(e) => setValues((v) => ({ ...v, city: e.target.value }))}
+                        />
+                        {errors.city && <p className="text-sm font-medium text-red-600">{errors.city}</p>}
+                      </div>
+                      <div className="space-y-1">
+                        <label className="block text-sm font-semibold text-gray-700" htmlFor="checkout-postal">
+                          {t("checkout.postalCode")}
+                        </label>
+                        <input
+                          id="checkout-postal"
+                          type="text"
+                          className="block w-full rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm text-gray-900 outline-none transition-shadow focus:border-brand-500 focus:ring-2 focus:ring-brand-500"
+                          value={values.postalCode}
+                          onChange={(e) => setValues((v) => ({ ...v, postalCode: e.target.value }))}
+                        />
+                        {errors.postalCode && <p className="text-sm font-medium text-red-600">{errors.postalCode}</p>}
+                      </div>
+                    </div>
+                  </>
+                ) : null}
 
                 <div className="hidden" aria-hidden="true">
                   <label htmlFor="checkout-website">Website</label>
@@ -296,6 +350,7 @@ export function CheckoutPage() {
               total={total}
               locale={locale}
               getProduct={getProduct}
+              fulfillmentMethod={fulfillment}
             />
           </div>
         </div>
