@@ -63,6 +63,7 @@
     "tax": "Impuesto ({{percent}}%)",
     "shipping": "Envío",
     "shippingFree": "Gratis",
+    "shippingTbc": "Por confirmar",
     "checkout": "Ir al checkout",
     "proceedCheckout": "Ir al checkout",
     "shippingNote": "Envío y descuentos se calculan en el siguiente paso",

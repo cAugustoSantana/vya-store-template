@@ -56,12 +56,13 @@ describe("CartDrawer", () => {
     expect(screen.getByRole("dialog", { name: /Your order|Tu pedido/i })).toBeInTheDocument();
     expect(screen.getByText(/Subtotal/i)).toBeInTheDocument();
     expect(screen.getByText(/Tax|Impuesto/i)).toBeInTheDocument();
+    expect(screen.getByText(/TBC|Por confirmar/i)).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: /Proceed to checkout|Ir al checkout/i }),
     ).toBeInTheDocument();
   });
 
-  it("adds the configured shipping cost to the cart total", async () => {
+  it("shows shipping as TBC and does not add the delivery fee to the cart total", async () => {
     const settings = mockPublicStoreSettings();
     settings.settings.shippingCost = 250;
     vi.stubGlobal(
@@ -96,6 +97,8 @@ describe("CartDrawer", () => {
     });
     await user.click(screen.getByRole("button", { name: /Add test item/i }));
 
-    expect(await screen.findByText(/250/)).toBeInTheDocument();
+    expect(await screen.findByText(/TBC|Por confirmar/i)).toBeInTheDocument();
+    expect(screen.queryByText(/250/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Shipping and discounts calculated at next step|Envío y descuentos se calculan en el siguiente paso/i)).toBeInTheDocument();
   });
 });
