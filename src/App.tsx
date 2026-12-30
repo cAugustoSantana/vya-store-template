@@ -2,8 +2,6 @@ import { Routes, Route, useLocation } from "react-router-dom";
 
 import type { PublicStoreSettings } from "@shared/storeSettings.types";
 
-import { Header } from "@/components/Header";
-
 import { ProductsProvider } from "@/context/ProductsContext";
 
 import { StoreSettingsProvider } from "@/context/StoreSettingsContext";
@@ -52,27 +50,11 @@ function AppRoutes() {
 
   const isAdminRoute = location.pathname.startsWith("/admin");
 
-  const isCheckoutRoute = location.pathname === "/checkout";
-
-  const isPaymentRoute = location.pathname.startsWith("/order/payment");
-
-  const isStorefrontRoute =
-
-    location.pathname === "/" || location.pathname.startsWith("/products/");
-
 
 
   return (
 
-    <div className={styles.app}>
-
-      {!isAdminRoute &&
-
-        !isCheckoutRoute &&
-
-        !isPaymentRoute &&
-
-        !isStorefrontRoute && <Header />}
+    <div className={`${styles.app}${isAdminRoute ? "" : " cuer-storefront"}`}>
 
       <main className={styles.main}>
 
@@ -149,4 +131,3 @@ export default function App({
   );
 
 }
-

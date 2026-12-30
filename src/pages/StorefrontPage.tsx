@@ -1,5 +1,7 @@
 import { useMemo } from "react";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { ArrowRight } from "@phosphor-icons/react";
 import { useProducts } from "@/context/ProductsContext";
 import { useCart } from "@/context/CartContext";
 import { useStoreConfig } from "@/context/StoreSettingsContext";
@@ -10,9 +12,15 @@ import { StorefrontHeader } from "@/components/StorefrontHeader";
 import { StorefrontFooter } from "@/components/StorefrontFooter";
 import { CartDrawer } from "@/components/CartDrawer";
 import { PendingOrderBanner } from "@/components/PendingOrderBanner";
+import { CuerAsterisk } from "@/components/CuerAsterisk";
+import { CuerMarquee } from "@/components/CuerMarquee";
 import { buildPageOrigin, usePageMeta } from "@/hooks/usePageMeta";
 import { getLocalized } from "@/lib/localized";
 import { resolvePublicLogoUrl } from "@/lib/logoUrl";
+import { resolvePublicProductImageUrl } from "@/lib/imageUrl";
+import { formatMoney } from "@/lib/format";
+import { productStock } from "@/lib/inventory";
+import { hasProductImage } from "@/lib/cuerProductImage";
 
 export function StorefrontPage() {
   const { t, i18n } = useTranslation();
@@ -20,6 +28,9 @@ export function StorefrontPage() {
   const settings = useStoreConfig();
   const { products, loading, error } = useProducts();
   const { isDrawerOpen } = useCart();
+
+  const featured = products.find((product) => productStock(product) > 0);
+  const featuredHasImage = featured ? hasProductImage(featured.imageUrl) : false;
 
   const pageMeta = useMemo(() => {
     const origin = buildPageOrigin();
@@ -37,24 +48,97 @@ export function StorefrontPage() {
   usePageMeta(pageMeta);
 
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-gray-50/50 font-sans text-gray-900 antialiased selection:bg-brand-100 selection:text-brand-900">
+    <div className="cuer-page">
       <StorefrontHeader />
       <PendingOrderBanner />
 
-      <main
-        className={`mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4 sm:px-5 lg:px-8 lg:py-3 lg:pb-3 ${
-          isDrawerOpen ? "pointer-events-none opacity-40" : ""
-        }`}
+      <div
+        className="cuer-main"
+        style={isDrawerOpen ? { pointerEvents: "none", opacity: 0.4 } : undefined}
       >
-        {loading && <p className="text-gray-500">{t("common.loading")}</p>}
-        {error && <p className="font-medium text-red-600">{error}</p>}
+        {featured ? (
+          <section className="cuer-featured">
+            <CuerAsterisk className="cuer-asterisk-hero" />
+            <div className="cuer-container cuer-featured-grid">
+              <div className="cuer-featured-copy">
+                <p className="cuer-script">{t("storefront.featuredAccent")}</p>
+                <h1 className="cuer-featured-title cuer-display">{featured.name}</h1>
+                <p className="cuer-featured-desc">{featured.description}</p>
+                <div className="cuer-featured-actions">
+                  <Link
+                    to={`/products/${featured.id}`}
+                    className="cuer-btn cuer-btn-primary cuer-label"
+                  >
+                    {t("storefront.viewPiece")}
+                    <ArrowRight size={18} weight="bold" aria-hidden />
+                  </Link>
+                  <p className="cuer-featured-price cuer-display">
+                    {formatMoney(featured.price, locale)}
+                  </p>
+                </div>
+              </div>
+              <div className="cuer-featured-media">
+                <div
+                  className={`cuer-image-well cuer-featured-frame ${
+                    featuredHasImage ? "" : "cuer-image-placeholder"
+                  }`}
+                >
+                  {featuredHasImage ? (
+                    <img
+                      src={resolvePublicProductImageUrl(featured.id, featured.imageUrl)}
+                      alt={featured.name}
+                      loading="eager"
+                    />
+                  ) : null}
+                </div>
+              </div>
+            </div>
+          </section>
+        ) : (
+          <div className="cuer-container" style={{ paddingTop: 28 }}>
+            <h1 className="cuer-section-title cuer-display">{t("storefront.catalogHeading")}</h1>
+          </div>
+        )}
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:gap-5">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} locale={locale} />
-          ))}
-        </div>
-      </main>
+        <CuerMarquee />
+
+        <section className="cuer-catalog">
+          <div className="cuer-container">
+            <p className="cuer-script">{t("storefront.collectionAccent")}</p>
+            {featured ? (
+              <h2 className="cuer-section-title cuer-display">{t("storefront.catalogHeading")}</h2>
+            ) : null}
+
+            {loading ? (
+              <div className="cuer-product-grid" aria-busy="true" aria-live="polite">
+                <p className="cuer-sr-only">{t("common.loading")}</p>
+                {Array.from({ length: 6 }, (_, index) => (
+                  <div key={index} className="cuer-skeleton cuer-skeleton-hero" />
+                ))}
+              </div>
+            ) : null}
+            {error ? (
+              <div className="cuer-empty">
+                <CuerAsterisk className="cuer-empty-mark" />
+                <p>{error}</p>
+              </div>
+            ) : null}
+
+            {!loading && !error ? (
+              <div className="cuer-product-grid">
+                {products.map((product, index) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    locale={locale}
+                    imageLoading={index < 2 ? "eager" : "lazy"}
+                  />
+                ))}
+              </div>
+            ) : null}
+          </div>
+        </section>
+      </div>
 
       <StorefrontFooter />
       <CartDrawer />

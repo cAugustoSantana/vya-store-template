@@ -2,10 +2,7 @@ import { useEffect, useState } from "react";
 import { CaretLeft, CaretRight, X } from "@phosphor-icons/react";
 import { PRODUCT_IMAGE_PLACEHOLDER } from "@shared/imageUrl";
 import { resolvePublicProductImageUrl } from "@/lib/imageUrl";
-import {
-  productImageClass,
-  productImageFrameClass,
-} from "@/lib/productImageLayout";
+import { hasProductImage } from "@/lib/cuerProductImage";
 
 type Props = {
   productId: string;
@@ -26,19 +23,21 @@ export function ProductGallery({
   closeLabel,
   previousLabel,
   nextLabel,
-  frameClass = productImageFrameClass,
+  frameClass = "cuer-image-well cuer-detail-frame",
 }: Props) {
   const images = imageUrls.length > 0 ? imageUrls : [PRODUCT_IMAGE_PLACEHOLDER];
   const [index, setIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const activeIndex = Math.min(index, images.length - 1);
+  const activeUrl = images[activeIndex] ?? PRODUCT_IMAGE_PLACEHOLDER;
   const imageSrc = resolvePublicProductImageUrl(
     productId,
-    images[activeIndex] ?? PRODUCT_IMAGE_PLACEHOLDER,
+    activeUrl,
     undefined,
     activeIndex,
   );
   const hasMany = images.length > 1;
+  const showImage = hasProductImage(activeUrl);
 
   const showPrevious = () => setIndex((current) => Math.max(current - 1, 0));
   const showNext = () => setIndex((current) => Math.min(current + 1, images.length - 1));
@@ -69,16 +68,16 @@ export function ProductGallery({
         <button
           type="button"
           onClick={() => setLightboxOpen(true)}
-          className={`group ${frameClass}`}
+          className={`cuer-gallery-btn ${frameClass} ${showImage ? "" : "cuer-image-placeholder"}`}
           aria-label={zoomLabel}
         >
-          <img src={imageSrc} alt={alt} className={productImageClass} />
+          {showImage ? <img src={imageSrc} alt={alt} /> : null}
         </button>
         {hasMany ? (
           <>
             <button
               type="button"
-              className="absolute left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-gray-900 shadow-sm transition-colors hover:bg-white disabled:opacity-40"
+              className="cuer-gallery-nav cuer-gallery-prev"
               aria-label={previousLabel}
               disabled={activeIndex === 0}
               onClick={showPrevious}
@@ -87,7 +86,7 @@ export function ProductGallery({
             </button>
             <button
               type="button"
-              className="absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-gray-900 shadow-sm transition-colors hover:bg-white disabled:opacity-40"
+              className="cuer-gallery-nav cuer-gallery-next"
               aria-label={nextLabel}
               disabled={activeIndex === images.length - 1}
               onClick={showNext}
@@ -99,7 +98,7 @@ export function ProductGallery({
       </div>
 
       {hasMany ? (
-        <div className="flex gap-2 overflow-x-auto px-4 py-3 lg:px-0">
+        <div className="cuer-thumbs">
           {images.map((url, imageIndex) => {
             const thumbSrc = resolvePublicProductImageUrl(productId, url, undefined, imageIndex);
             const selected = imageIndex === activeIndex;
@@ -110,11 +109,9 @@ export function ProductGallery({
                 aria-label={`${alt} ${imageIndex + 1}`}
                 aria-current={selected ? "true" : undefined}
                 onClick={() => setIndex(imageIndex)}
-                className={`h-16 w-14 shrink-0 overflow-hidden rounded-lg border bg-gray-100 ${
-                  selected ? "border-brand-600 ring-2 ring-brand-600" : "border-gray-200"
-                }`}
+                className="cuer-thumb"
               >
-                <img src={thumbSrc} alt="" className="h-full w-full object-contain" />
+                {hasProductImage(url) ? <img src={thumbSrc} alt="" /> : null}
               </button>
             );
           })}
@@ -123,7 +120,7 @@ export function ProductGallery({
 
       {lightboxOpen ? (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 p-4 sm:p-8"
+          className="cuer-lightbox"
           role="dialog"
           aria-modal="true"
           aria-label={alt}
@@ -131,7 +128,7 @@ export function ProductGallery({
         >
           <button
             type="button"
-            className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+            className="cuer-lightbox-close"
             aria-label={closeLabel}
             onClick={() => setLightboxOpen(false)}
           >
@@ -141,7 +138,7 @@ export function ProductGallery({
             <>
               <button
                 type="button"
-                className="absolute left-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 disabled:opacity-40"
+                className="cuer-gallery-nav cuer-gallery-prev"
                 aria-label={previousLabel}
                 disabled={activeIndex === 0}
                 onClick={(event) => {
@@ -153,7 +150,7 @@ export function ProductGallery({
               </button>
               <button
                 type="button"
-                className="absolute right-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 disabled:opacity-40"
+                className="cuer-gallery-nav cuer-gallery-next"
                 aria-label={nextLabel}
                 disabled={activeIndex === images.length - 1}
                 onClick={(event) => {
@@ -165,12 +162,13 @@ export function ProductGallery({
               </button>
             </>
           ) : null}
-          <img
-            src={imageSrc}
-            alt={alt}
-            className="max-h-full max-w-full object-contain"
-            onClick={(event) => event.stopPropagation()}
-          />
+          {showImage ? (
+            <img
+              src={imageSrc}
+              alt={alt}
+              onClick={(event) => event.stopPropagation()}
+            />
+          ) : null}
         </div>
       ) : null}
     </div>

@@ -41,17 +41,9 @@ export function PendingOrderBanner() {
   if (!show || !displayId) return null;
 
   return (
-    <div
-      className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-amber-200 bg-amber-50 px-4 py-1.5 text-xs font-medium text-amber-950 sm:px-6 lg:px-8"
-      role="status"
-    >
+    <div className="cuer-pending" role="status">
       <span>{t("payment.resumeBanner")}</span>
-      <Link
-        to={`/order/payment/${displayId}`}
-        className="font-semibold text-brand-600 hover:underline"
-      >
-        {t("payment.resumeCta")}
-      </Link>
+      <Link to={`/order/payment/${displayId}`}>{t("payment.resumeCta")}</Link>
     </div>
   );
 }

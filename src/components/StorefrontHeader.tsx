@@ -3,8 +3,7 @@ import { useTranslation } from "react-i18next";
 import { ShoppingCart } from "@phosphor-icons/react";
 import { useStoreConfig } from "@/context/StoreSettingsContext";
 import { useCart } from "@/context/CartContext";
-import { getLocalized } from "@/lib/localized";
-import { resolvePublicLogoUrl, hasCustomLogo } from "@/lib/logoUrl";
+import { StoreLogo } from "@/components/StoreLogo";
 import type { Locale } from "@shared/types";
 
 export function StorefrontHeader() {
@@ -13,43 +12,23 @@ export function StorefrontHeader() {
   const settings = useStoreConfig();
   const { lines, openDrawer } = useCart();
   const itemCount = lines.reduce((sum, line) => sum + line.quantity, 0);
-  const logoSrc = resolvePublicLogoUrl(settings.logoUrl);
-  const storeName = getLocalized(settings.storeName, locale);
-  const showStoreName = !hasCustomLogo(settings.logoUrl);
 
   return (
-    <header className="sticky top-0 z-50 shrink-0 border-b border-gray-200/80 bg-white shadow-sm shadow-gray-100/50 print:hidden">
-      <div className="mx-auto flex h-12 max-w-[1440px] items-center justify-between gap-3 px-4 lg:px-8">
-        <Link to="/" className="flex min-w-0 items-center gap-2.5">
-          <img
-            src={logoSrc}
-            alt={storeName}
-            className="h-8 w-8 shrink-0 rounded-lg object-contain"
-          />
-          {showStoreName && (
-            <span className="truncate text-base font-bold tracking-tight text-gray-900">
-              {storeName}
-            </span>
-          )}
+    <header className="cuer-header print:hidden">
+      <div className="cuer-container cuer-header-inner">
+        <Link to="/" className="cuer-header-brand">
+          <StoreLogo variant="header" />
         </Link>
 
-        <div className="flex shrink-0 items-center gap-2">
-          <div
-            className="flex items-center rounded-md border border-gray-200/50 bg-gray-100/80 p-0.5"
-            role="group"
-            aria-label={t("locale.switchTo")}
-          >
+        <div className="cuer-header-actions">
+          <div className="cuer-locale" role="group" aria-label={t("locale.switchTo")}>
             {settings.supportedLocales.map((l) => {
               const active = l === locale;
               return (
                 <button
                   key={l}
                   type="button"
-                  className={
-                    active
-                      ? "rounded border border-gray-200/50 bg-white px-2 py-1 text-xs font-semibold text-brand-600 shadow-sm"
-                      : "rounded px-2 py-1 text-xs font-semibold text-gray-500 transition-colors hover:text-gray-900"
-                  }
+                  className="cuer-label"
                   aria-pressed={active}
                   onClick={() => i18n.changeLanguage(l)}
                 >
@@ -62,12 +41,15 @@ export function StorefrontHeader() {
           <button
             type="button"
             onClick={openDrawer}
-            className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-700 transition-colors hover:bg-gray-50"
+            className="cuer-cart-btn"
             aria-label={t("cart.title")}
           >
-            <ShoppingCart size={18} weight="bold" aria-hidden />
+            <ShoppingCart size={20} weight="bold" aria-hidden />
+            <span className="cuer-sr-only" aria-live="polite">
+              {itemCount}
+            </span>
             {itemCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-600 px-1 text-[10px] font-bold text-white">
+              <span className="cuer-cart-badge cuer-label" aria-hidden="true">
                 {itemCount > 99 ? "99+" : itemCount}
               </span>
             )}

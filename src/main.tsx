@@ -7,6 +7,7 @@ import { loadStoreSettings } from "@/lib/bootstrapStoreSettings";
 import "./i18n";
 import App from "./App";
 import "./styles/global.css";
+import "./styles/cuer-storefront.css";
 
 async function start() {
   const initialStoreSettings = await loadStoreSettings();
