@@ -14,7 +14,15 @@
     "subtitle": "Browse products and open details to customize your order",
     "addToOrder": "Add to order",
     "quantity": "Quantity",
-    "outOfStock": "Sold out"
+    "outOfStock": "Sold out",
+    "featuredAccent": "featured piece",
+    "collectionAccent": "the collection",
+    "catalogHeading": "Full catalog",
+    "viewPiece": "View piece",
+    "view": "View",
+    "marqueeBrand": "CUER*",
+    "marqueeSlogan": "PERO NO TUYO",
+    "marqueeGoods": "CLOTHING AND ACCESSORIES"
   },
   "footer": {
     "template": {
@@ -53,7 +61,8 @@
     "unitsAvailable": "{{count}} available",
     "sizeLabel": "Size",
     "colorLabel": "Color",
-    "descriptionTitle": "Description"
+    "descriptionTitle": "Description",
+    "yourPiece": "Your piece"
   },
   "cart": {
     "title": "Your order",
@@ -87,7 +96,8 @@
     "pickup": "Pickup",
     "pickupHint": "Pickup is free. We will contact you with the pickup details.",
     "submit": "Place order",
-    "orderSummary": "Order summary"
+    "orderSummary": "Order summary",
+    "orderAccent": "your order"
   },
   "payment": {
     "title": "Bank transfer payment",
@@ -135,7 +145,8 @@
     "whatsappProof": "Send proof via WhatsApp",
     "proofUploaded": "Proof submitted",
     "resumeBanner": "You have an order awaiting payment proof",
-    "resumeCta": "Continue payment"
+    "resumeCta": "Continue payment",
+    "almostDone": "almost done"
   },
   "orderStatus": {
     "payment_confirmation_pending": "Payment confirmation pending",

@@ -12,6 +12,8 @@ import {
 } from "@/components/CheckoutOrderSummary";
 import { StorefrontHeader } from "@/components/StorefrontHeader";
 import { StorefrontFooter } from "@/components/StorefrontFooter";
+import { CuerAsterisk } from "@/components/CuerAsterisk";
+import { CuerFieldError } from "@/components/CuerFieldError";
 import type { CheckoutResponse } from "@/types/commerce";
 
 type FormValues = {
@@ -119,24 +121,15 @@ export function CheckoutPage() {
 
   if (lines.length === 0) {
     return (
-      <div className="flex h-[100dvh] flex-col overflow-hidden bg-gray-50/50 font-sans text-gray-900 antialiased selection:bg-brand-100 selection:text-brand-900">
+      <div className="cuer-page">
         <StorefrontHeader />
-
-        <main className="mx-auto flex flex-1 flex-col justify-center px-4 py-6 lg:px-8">
-          <h2 className="text-2xl font-extrabold tracking-tight lg:text-3xl">
-            {t("checkout.title")}
-          </h2>
-          <p className="mt-2 text-sm text-gray-500 lg:text-base">
-            {t("validation.cartEmpty")}
-          </p>
-          <div className="mt-5">
-            <Link
-              to="/"
-              className="inline-flex rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-700"
-            >
-              {t("common.continueShopping")}
-            </Link>
-          </div>
+        <main className="cuer-empty">
+          <CuerAsterisk className="cuer-empty-mark" />
+          <h1 className="cuer-heading cuer-display">{t("checkout.title")}</h1>
+          <p>{t("validation.cartEmpty")}</p>
+          <Link to="/" className="cuer-btn cuer-btn-primary cuer-label">
+            {t("common.continueShopping")}
+          </Link>
         </main>
         <StorefrontFooter />
       </div>
@@ -144,23 +137,16 @@ export function CheckoutPage() {
   }
 
   return (
-    <div className="flex h-[100dvh] flex-col overflow-hidden bg-gray-50/50 font-sans text-gray-900 antialiased selection:bg-brand-100 selection:text-brand-900">
+    <div className="cuer-page">
       <StorefrontHeader />
 
-      <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col overflow-y-auto px-4 py-3 lg:overflow-hidden lg:px-8 lg:py-3">
-        <div className="mb-3 shrink-0 lg:mb-2">
-          <Link
-            to="/"
-            className="mb-1.5 inline-flex items-center gap-2 text-xs font-bold text-brand-600 hover:underline lg:mb-1"
-          >
-            <span aria-hidden>←</span>
-            {t("common.continueShopping")}
-          </Link>
-          <h2 className="mb-0.5 text-xl font-extrabold tracking-tight text-gray-900 lg:text-2xl">
-            {t("checkout.title")}
-          </h2>
-          <p className="text-xs text-gray-500 lg:text-sm">{t("checkout.subtitle")}</p>
-        </div>
+      <main className="cuer-main cuer-container cuer-checkout">
+        <Link to="/" className="cuer-back cuer-label">
+          {t("common.continueShopping")}
+        </Link>
+        <p className="cuer-script">{t("checkout.orderAccent")}</p>
+        <h1 className="cuer-heading cuer-display">{t("checkout.title")}</h1>
+        <p className="cuer-muted">{t("checkout.subtitle")}</p>
 
         <CheckoutOrderSummaryMobile
           lines={lines}
@@ -170,80 +156,65 @@ export function CheckoutPage() {
           fulfillmentMethod={fulfillment}
         />
 
-        <div className="grid min-h-0 flex-1 grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
-          <div className="lg:col-span-7 lg:min-h-0 lg:overflow-y-auto lg:pr-1">
-            <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm lg:p-6">
-              <h3 className="mb-4 flex items-center gap-3 text-lg font-bold text-gray-900 lg:mb-3">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-50 text-xs text-brand-600">
-                  1
-                </span>
+        <div className="cuer-checkout-grid">
+          <section className="cuer-panel">
+            <div className="cuer-panel-head">
+              <h2 className="cuer-label" style={{ margin: 0 }}>
                 {t("checkout.subtitle")}
-              </h3>
-
-              <form onSubmit={(e) => void handleSubmit(e)} noValidate className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-x-4 lg:gap-y-3 lg:space-y-0">
-                <div className="space-y-1 lg:col-span-1">
-                  <label className="block text-sm font-semibold text-gray-700" htmlFor="checkout-name">
-                    {t("checkout.name")}
-                  </label>
+              </h2>
+            </div>
+            <div className="cuer-panel-body">
+              <form onSubmit={(e) => void handleSubmit(e)} noValidate className="cuer-form cuer-form-2">
+                <div className="cuer-field">
+                  <label htmlFor="checkout-name">{t("checkout.name")}</label>
                   <input
                     id="checkout-name"
                     type="text"
                     autoComplete="name"
-                    className="block w-full rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm text-gray-900 outline-none transition-shadow focus:border-brand-500 focus:ring-2 focus:ring-brand-500"
+                    className="cuer-input"
                     value={values.name}
                     onChange={(e) => setValues((v) => ({ ...v, name: e.target.value }))}
                   />
-                  {errors.name && <p className="text-sm font-medium text-red-600">{errors.name}</p>}
+                  {errors.name ? <CuerFieldError message={errors.name} /> : null}
                 </div>
 
-                <div className="space-y-1 lg:col-span-1">
-                  <label className="block text-sm font-semibold text-gray-700" htmlFor="checkout-phone">
-                    {t("checkout.phone")}
-                  </label>
+                <div className="cuer-field">
+                  <label htmlFor="checkout-phone">{t("checkout.phone")}</label>
                   <input
                     id="checkout-phone"
                     type="tel"
                     autoComplete="tel"
                     placeholder={t("checkout.phonePlaceholder")}
-                    className="block w-full rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm text-gray-900 outline-none transition-shadow focus:border-brand-500 focus:ring-2 focus:ring-brand-500"
+                    className="cuer-input"
                     value={values.phone}
                     onChange={(e) => setValues((v) => ({ ...v, phone: e.target.value }))}
                   />
-                  <p className="text-xs font-medium text-gray-500 lg:hidden">{t("checkout.phoneHint")}</p>
-                  {errors.phone && <p className="text-sm font-medium text-red-600">{errors.phone}</p>}
+                  <p className="cuer-muted" style={{ margin: "6px 0 0" }}>
+                    {t("checkout.phoneHint")}
+                  </p>
+                  {errors.phone ? <CuerFieldError message={errors.phone} /> : null}
                 </div>
 
-                <div className="space-y-1 lg:col-span-2">
-                  <label className="block text-sm font-semibold text-gray-700" htmlFor="checkout-email">
-                    {t("checkout.email")}
-                  </label>
+                <div className="cuer-field cuer-span-2">
+                  <label htmlFor="checkout-email">{t("checkout.email")}</label>
                   <input
                     id="checkout-email"
                     type="email"
                     autoComplete="email"
-                    className="block w-full rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm text-gray-900 outline-none transition-shadow focus:border-brand-500 focus:ring-2 focus:ring-brand-500"
+                    className="cuer-input"
                     value={values.email}
                     onChange={(e) => setValues((v) => ({ ...v, email: e.target.value }))}
                   />
-                  {errors.email && <p className="text-sm font-medium text-red-600">{errors.email}</p>}
+                  {errors.email ? <CuerFieldError message={errors.email} /> : null}
                 </div>
 
-                <fieldset className="space-y-2 lg:col-span-2">
-                  <legend className="block text-sm font-semibold text-gray-700">
-                    {t("checkout.fulfillment")}
-                  </legend>
-                  <div className="grid grid-cols-2 gap-3">
+                <fieldset className="cuer-field cuer-span-2" style={{ border: 0, padding: 0, margin: 0 }}>
+                  <legend>{t("checkout.fulfillment")}</legend>
+                  <div className="cuer-fulfill">
                     {(["delivery", "pickup"] as const).map((method) => {
                       const selected = fulfillment === method;
                       return (
-                        <label
-                          key={method}
-                          className={`flex cursor-pointer items-center justify-center rounded-xl border px-3 py-3 text-sm font-bold transition-colors ${
-                            selected
-                              ? "border-brand-500 bg-brand-50 text-brand-700"
-                              : "border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100"
-                          }`}
-                        >
+                        <label key={method} className={selected ? "is-selected" : undefined}>
                           <input
                             type="radio"
                             name="checkout-fulfillment"
@@ -266,53 +237,47 @@ export function CheckoutPage() {
                     })}
                   </div>
                   {fulfillment === "pickup" ? (
-                    <p className="text-xs font-medium text-gray-500">{t("checkout.pickupHint")}</p>
+                    <p className="cuer-muted" style={{ margin: "8px 0 0" }}>
+                      {t("checkout.pickupHint")}
+                    </p>
                   ) : null}
                 </fieldset>
 
                 {fulfillment === "delivery" ? (
                   <>
-                    <div className="space-y-1 lg:col-span-2">
-                      <label className="block text-sm font-semibold text-gray-700" htmlFor="checkout-address">
-                        {t("checkout.address")}
-                      </label>
+                    <div className="cuer-field cuer-span-2">
+                      <label htmlFor="checkout-address">{t("checkout.address")}</label>
                       <input
                         id="checkout-address"
                         type="text"
-                        className="block w-full rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm text-gray-900 outline-none transition-shadow focus:border-brand-500 focus:ring-2 focus:ring-brand-500"
+                        className="cuer-input"
                         value={values.address}
                         onChange={(e) => setValues((v) => ({ ...v, address: e.target.value }))}
                       />
-                      {errors.address && <p className="text-sm font-medium text-red-600">{errors.address}</p>}
+                      {errors.address ? <CuerFieldError message={errors.address} /> : null}
                     </div>
 
-                    <div className="grid grid-cols-1 gap-3 lg:col-span-2 lg:grid-cols-2 lg:gap-4">
-                      <div className="space-y-1">
-                        <label className="block text-sm font-semibold text-gray-700" htmlFor="checkout-city">
-                          {t("checkout.city")}
-                        </label>
-                        <input
-                          id="checkout-city"
-                          type="text"
-                          className="block w-full rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm text-gray-900 outline-none transition-shadow focus:border-brand-500 focus:ring-2 focus:ring-brand-500"
-                          value={values.city}
-                          onChange={(e) => setValues((v) => ({ ...v, city: e.target.value }))}
-                        />
-                        {errors.city && <p className="text-sm font-medium text-red-600">{errors.city}</p>}
-                      </div>
-                      <div className="space-y-1">
-                        <label className="block text-sm font-semibold text-gray-700" htmlFor="checkout-postal">
-                          {t("checkout.postalCode")}
-                        </label>
-                        <input
-                          id="checkout-postal"
-                          type="text"
-                          className="block w-full rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm text-gray-900 outline-none transition-shadow focus:border-brand-500 focus:ring-2 focus:ring-brand-500"
-                          value={values.postalCode}
-                          onChange={(e) => setValues((v) => ({ ...v, postalCode: e.target.value }))}
-                        />
-                        {errors.postalCode && <p className="text-sm font-medium text-red-600">{errors.postalCode}</p>}
-                      </div>
+                    <div className="cuer-field">
+                      <label htmlFor="checkout-city">{t("checkout.city")}</label>
+                      <input
+                        id="checkout-city"
+                        type="text"
+                        className="cuer-input"
+                        value={values.city}
+                        onChange={(e) => setValues((v) => ({ ...v, city: e.target.value }))}
+                      />
+                      {errors.city ? <CuerFieldError message={errors.city} /> : null}
+                    </div>
+                    <div className="cuer-field">
+                      <label htmlFor="checkout-postal">{t("checkout.postalCode")}</label>
+                      <input
+                        id="checkout-postal"
+                        type="text"
+                        className="cuer-input"
+                        value={values.postalCode}
+                        onChange={(e) => setValues((v) => ({ ...v, postalCode: e.target.value }))}
+                      />
+                      {errors.postalCode ? <CuerFieldError message={errors.postalCode} /> : null}
                     </div>
                   </>
                 ) : null}
@@ -329,30 +294,31 @@ export function CheckoutPage() {
                   />
                 </div>
 
-                {submitError && (
-                  <p className="text-sm font-medium text-red-600 lg:col-span-2">{submitError}</p>
-                )}
+                {submitError ? (
+                  <div className="cuer-span-2">
+                    <CuerFieldError message={submitError} />
+                  </div>
+                ) : null}
 
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="mt-1 inline-flex w-full items-center justify-center gap-3 rounded-2xl bg-brand-600 px-4 py-3.5 font-bold text-white shadow-lg shadow-brand-500/25 transition-all hover:bg-brand-700 active:scale-[0.98] disabled:opacity-60 lg:col-span-2"
+                  aria-busy={submitting}
+                  className="cuer-btn cuer-btn-primary cuer-label cuer-span-2"
                 >
                   {t("checkout.submit")}
                 </button>
               </form>
-            </section>
-          </div>
+            </div>
+          </section>
 
-          <div className="lg:col-span-5 lg:min-h-0">
-            <CheckoutOrderSummaryDesktop
-              lines={lines}
-              total={total}
-              locale={locale}
-              getProduct={getProduct}
-              fulfillmentMethod={fulfillment}
-            />
-          </div>
+          <CheckoutOrderSummaryDesktop
+            lines={lines}
+            total={total}
+            locale={locale}
+            getProduct={getProduct}
+            fulfillmentMethod={fulfillment}
+          />
         </div>
       </main>
 

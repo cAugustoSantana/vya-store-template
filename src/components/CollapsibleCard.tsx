@@ -23,31 +23,39 @@ export function CollapsibleCard({
 
   return (
     <section
-      className={`overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm ${
-        printHidden ? "print:hidden" : ""
-      } ${className}`}
+      className={`cuer-panel ${printHidden ? "print:hidden" : ""} ${className}`}
     >
       <button
         type="button"
-        className="flex w-full items-center justify-between gap-3 p-4 text-left transition-colors hover:bg-gray-50/80 lg:p-5"
+        className="cuer-panel-head"
+        style={{
+          display: "flex",
+          width: "100%",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 12,
+          border: 0,
+          cursor: "pointer",
+          textAlign: "left",
+        }}
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
       >
-        <span className="flex min-w-0 items-center gap-2 text-base font-bold text-gray-900 lg:text-lg">
+        <span style={{ display: "flex", minWidth: 0, alignItems: "center", gap: 8 }}>
           {icon}
-          <span className="truncate">{title}</span>
+          <span className="cuer-label">{title}</span>
         </span>
         <CaretDown
           size={18}
           weight="bold"
-          className={`shrink-0 text-gray-400 transition-transform ${open ? "rotate-180" : ""}`}
+          style={{ transform: open ? "rotate(180deg)" : undefined }}
           aria-hidden
         />
       </button>
 
       {open ? (
-        <div id={panelId} className="border-t border-gray-100 px-4 pb-4 lg:px-5 lg:pb-5">
+        <div id={panelId} className="cuer-panel-body">
           {children}
         </div>
       ) : null}

@@ -14,7 +14,15 @@
     "subtitle": "Explora productos y abre los detalles para personalizar tu pedido",
     "addToOrder": "Agregar al pedido",
     "quantity": "Cantidad",
-    "outOfStock": "Agotado"
+    "outOfStock": "Agotado",
+    "featuredAccent": "pieza destacada",
+    "collectionAccent": "la colección",
+    "catalogHeading": "Todo el catálogo",
+    "viewPiece": "Ver pieza",
+    "view": "Ver",
+    "marqueeBrand": "CUER*",
+    "marqueeSlogan": "PERO NO TUYO",
+    "marqueeGoods": "ROPA Y ACCESORIOS"
   },
   "footer": {
     "template": {
@@ -53,7 +61,8 @@
     "unitsAvailable": "{{count}} disponibles",
     "sizeLabel": "Talla",
     "colorLabel": "Color",
-    "descriptionTitle": "Descripción"
+    "descriptionTitle": "Descripción",
+    "yourPiece": "Tu pieza"
   },
   "cart": {
     "title": "Tu pedido",
@@ -87,7 +96,8 @@
     "pickup": "Retiro",
     "pickupHint": "El retiro es gratis. Te contactaremos con los detalles para recoger.",
     "submit": "Finalizar pedido",
-    "orderSummary": "Resumen del pedido"
+    "orderSummary": "Resumen del pedido",
+    "orderAccent": "tu pedido"
   },
   "payment": {
     "title": "Pago por transferencia",
@@ -135,7 +145,8 @@
     "whatsappProof": "Enviar comprobante por WhatsApp",
     "proofUploaded": "Comprobante enviado",
     "resumeBanner": "Tienes un pedido pendiente de comprobante",
-    "resumeCta": "Continuar pago"
+    "resumeCta": "Continuar pago",
+    "almostDone": "casi listo"
   },
   "orderStatus": {
     "payment_confirmation_pending": "Confirmación de pago pendiente",

@@ -1,46 +1,49 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { ArrowRight } from "@phosphor-icons/react";
 import type { Product } from "@shared/product.types";
 import type { Locale } from "@shared/types";
 import { resolvePublicProductImageUrl } from "@/lib/imageUrl";
 import { formatMoney } from "@/lib/format";
 import { productStock } from "@/lib/inventory";
-import { productCardFrameClass, productCardImageClass } from "@/lib/productImageLayout";
+import { hasProductImage } from "@/lib/cuerProductImage";
 
 type Props = {
   product: Product;
   locale: Locale;
+  imageLoading?: "eager" | "lazy";
 };
 
-export function ProductCard({ product, locale }: Props) {
+export function ProductCard({ product, locale, imageLoading = "lazy" }: Props) {
   const { t } = useTranslation();
   const name = product.name;
   const outOfStock = productStock(product) <= 0;
+  const showImage = hasProductImage(product.imageUrl);
 
   return (
-    <Link
-      to={`/products/${product.id}`}
-      className={`group flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md ${outOfStock ? "opacity-75" : ""}`}
-    >
-      <div className={productCardFrameClass}>
+    <Link to={`/products/${product.id}`} className="cuer-card">
+      <div className={`cuer-image-well cuer-card-media ${showImage ? "" : "cuer-image-placeholder"}`}>
         {outOfStock ? (
-          <span className="absolute left-3 top-3 z-10 rounded-full bg-gray-900/80 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white">
-            {t("storefront.outOfStock")}
-          </span>
+          <span className="cuer-soldout cuer-label">{t("storefront.outOfStock")}</span>
         ) : null}
-        <img
-          src={resolvePublicProductImageUrl(product.id, product.imageUrl)}
-          alt={name}
-          className={productCardImageClass}
-        />
+        {showImage ? (
+          <img
+            src={resolvePublicProductImageUrl(product.id, product.imageUrl)}
+            alt=""
+            loading={imageLoading}
+          />
+        ) : null}
       </div>
-      <div className="flex shrink-0 flex-col p-4 lg:p-5">
-        <h2 className="mb-0.5 text-lg font-bold text-gray-900 group-hover:text-brand-600 lg:text-xl">
-          {name}
-        </h2>
-        <p className="text-xl font-extrabold text-gray-900 lg:text-2xl">
-          {formatMoney(product.price, locale)}
-        </p>
+      <div className="cuer-card-body">
+        <h2 className="cuer-card-title cuer-display">{name}</h2>
+        <hr className="cuer-card-rule" />
+        <div className="cuer-card-row">
+          <p className="cuer-card-price cuer-display">{formatMoney(product.price, locale)}</p>
+          <span className="cuer-card-cta cuer-label">{t("storefront.view")}</span>
+          <span className="cuer-card-arrow" aria-hidden="true">
+            <ArrowRight size={18} weight="bold" />
+          </span>
+        </div>
       </div>
     </Link>
   );

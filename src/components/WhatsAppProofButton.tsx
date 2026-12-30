@@ -6,7 +6,6 @@ import {
   buildPaymentProofWhatsAppMessage,
   buildStoreWhatsAppUrl,
 } from "@/lib/whatsapp";
-import shared from "@/styles/shared.module.css";
 
 type Props = {
   displayId: string;
@@ -66,7 +65,7 @@ export function WhatsAppProofButton({
   return (
     <button
       type="button"
-      className={buttonClassName ?? shared.buttonSecondary}
+      className={buttonClassName ?? "cuer-btn cuer-btn-secondary cuer-label"}
       disabled={disabled || loading}
       onClick={() => void handleClick()}
     >

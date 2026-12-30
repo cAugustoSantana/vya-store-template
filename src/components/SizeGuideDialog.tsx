@@ -17,60 +17,51 @@ export function SizeGuideDialog({ open, onClose, selectedSizeKey }: Props) {
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4" role="presentation">
       <button
         type="button"
-        className="absolute inset-0 bg-gray-900/40 backdrop-blur-sm"
+        className="cuer-cart-overlay"
         aria-label={t("cart.close")}
         onClick={onClose}
       />
       <div
-        className="relative max-h-[85vh] w-full max-w-lg overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-2xl"
+        className="cuer-dialog"
         role="dialog"
         aria-modal="true"
         aria-labelledby="size-guide-title"
       >
-        <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
-          <h2 id="size-guide-title" className="text-lg font-extrabold text-gray-900">
+        <div className="cuer-panel-head" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+          <h2 id="size-guide-title" className="cuer-display" style={{ margin: 0, fontSize: 28 }}>
             {t("productDetail.detailedSizeGuide")}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100"
+            className="cuer-icon-btn"
+            style={{ color: "var(--cuer-blush)" }}
             aria-label={t("cart.close")}
           >
             <X size={18} weight="bold" aria-hidden />
           </button>
         </div>
         <div className="overflow-y-auto">
-          <table className="w-full border-collapse text-left text-sm">
+          <table>
             <thead>
-              <tr className="border-b border-gray-200 bg-gray-50">
-                <th className="px-5 py-3 font-bold uppercase tracking-wider text-gray-500">
-                  {t("productDetail.sizeColumn")}
-                </th>
-                <th className="px-5 py-3 font-bold uppercase tracking-wider text-gray-500">
-                  {t("productDetail.chestColumn")}
-                </th>
-                <th className="px-5 py-3 font-bold uppercase tracking-wider text-gray-500">
-                  {t("productDetail.lengthColumn")}
-                </th>
-                <th className="px-5 py-3 font-bold uppercase tracking-wider text-gray-500">
-                  {t("productDetail.sleeveColumn")}
-                </th>
+              <tr>
+                <th className="cuer-label">{t("productDetail.sizeColumn")}</th>
+                <th className="cuer-label">{t("productDetail.chestColumn")}</th>
+                <th className="cuer-label">{t("productDetail.lengthColumn")}</th>
+                <th className="cuer-label">{t("productDetail.sleeveColumn")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
-              {SIZE_GUIDE_ROWS.map((row, i) => {
+            <tbody>
+              {SIZE_GUIDE_ROWS.map((row) => {
                 const isSelected = selectedSizeKey?.toLowerCase() === row.size.toLowerCase();
                 return (
-                  <tr key={row.size} className={i % 2 === 1 ? "bg-gray-50/30" : undefined}>
-                    <td
-                      className={`px-5 py-3 font-bold ${isSelected ? "text-brand-600" : "text-gray-900"}`}
-                    >
+                  <tr key={row.size}>
+                    <td className="cuer-display" style={{ color: isSelected ? "var(--cuer-red)" : "var(--cuer-ink)" }}>
                       {row.size}
                     </td>
-                    <td className="px-5 py-3 text-gray-600">{row.chest}</td>
-                    <td className="px-5 py-3 text-gray-600">{row.length}</td>
-                    <td className="px-5 py-3 text-gray-600">{row.sleeve}</td>
+                    <td>{row.chest}</td>
+                    <td>{row.length}</td>
+                    <td>{row.sleeve}</td>
                   </tr>
                 );
               })}

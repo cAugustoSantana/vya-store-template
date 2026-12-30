@@ -2,8 +2,7 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { uploadProof } from "@/lib/api";
 import { isAllowedUploadImage, UPLOAD_IMAGE_ACCEPT } from "@/lib/uploadImage";
-import shared from "@/styles/shared.module.css";
-import styles from "./ProofUpload.module.css";
+import { CuerFieldError } from "@/components/CuerFieldError";
 
 type Props = {
   displayId: string;
@@ -19,6 +18,7 @@ export function ProofUpload({ displayId, onUploaded, disabled }: Props) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const [fileName, setFileName] = useState<string | null>(null);
 
   const handleFile = async (file: File | null) => {
     if (!file || disabled) return;
@@ -31,6 +31,7 @@ export function ProofUpload({ displayId, onUploaded, disabled }: Props) {
       return;
     }
     setError(null);
+    setFileName(file.name);
     setUploading(true);
 
     try {
@@ -46,23 +47,39 @@ export function ProofUpload({ displayId, onUploaded, disabled }: Props) {
     }
   };
 
+  const dropClass = [
+    "cuer-drop",
+    preview || fileName ? "is-selected" : "",
+    uploading ? "is-uploading" : "",
+    error ? "is-error" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
-    <div className={styles.upload}>
-      <p className={styles.hint}>{t("payment.uploadHint")}</p>
+    <div
+      className={dropClass}
+      onDragOver={(event) => event.preventDefault()}
+      onDrop={(event) => {
+        event.preventDefault();
+        void handleFile(event.dataTransfer.files?.[0] ?? null);
+      }}
+    >
+      <p className="cuer-muted" style={{ margin: 0 }}>
+        {t("payment.uploadHint")}
+      </p>
       <input
         ref={inputRef}
         type="file"
         accept={UPLOAD_IMAGE_ACCEPT}
         capture="environment"
-        className={styles.input}
         disabled={disabled || uploading}
         onChange={(e) => void handleFile(e.target.files?.[0] ?? null)}
       />
-      {preview && (
-        <img src={preview} alt="" className={styles.preview} />
-      )}
-      {error && <p className={shared.error}>{error}</p>}
-      {uploading && <p>{t("common.loading")}</p>}
+      {fileName ? <p style={{ margin: 0 }}>{fileName}</p> : null}
+      {preview ? <img src={preview} alt="" className="cuer-drop-preview" /> : null}
+      {error ? <CuerFieldError message={error} /> : null}
+      {uploading ? <p style={{ margin: 0 }}>{t("common.loading")}</p> : null}
     </div>
   );
 }

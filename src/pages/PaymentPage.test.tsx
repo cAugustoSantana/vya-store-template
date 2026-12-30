@@ -69,7 +69,7 @@ describe("PaymentPage", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText(/MITIENDA-12345/)).toBeInTheDocument();
+      expect(screen.getAllByText(/MITIENDA-12345/).length).toBeGreaterThan(0);
     });
 
     expect(
